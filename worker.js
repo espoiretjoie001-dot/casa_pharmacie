@@ -133,28 +133,78 @@ function parseSyndicatPage(html) {
 
 async function fetchSyndicat() {
   const base = 'https://www.mapsyndicat.com/pharmacies/casablanca';
-  const res = await fetchWithTimeout(base, { headers: UA }, 20000);
-  const html = await res.text();
-  const items = parseSyndicatPage(html);
+  const debug = [];
+  const all = [];
+  const seen = new Set();
 
-  const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .map(m => ({ attrs: m[1].trim().slice(0, 120), len: m[2].length, phones: (m[2].match(/\+212/g) || []).length }))
-    .sort((a, b) => b.len - a.len)
-    .slice(0, 8);
+  const addItems = items => {
+    let added = 0;
+    for (const it of items) {
+      const key = normName(it.name) + '|' + String(it.phone).replace(/\D/g, '').slice(-9);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      all.push(it);
+      added++;
+    }
+    return added;
+  };
 
-  const debug = [{
-    status: res.status,
-    len: html.length,
-    found: items.length,
-    phonesInHtml: (html.match(/\+212/g) || []).length,
-    pharmacieWord: (html.match(/pharmacie/gi) || []).length,
-    hasNextData: html.includes('__NEXT_DATA__'),
-    hasNuxt: html.includes('__NUXT__'),
-    apiHints: [...new Set([...html.matchAll(/["'](\/api\/[^"']+)["']/g)].map(m => m[1]))].slice(0, 10),
-    scripts
-  }];
+  const firstRes = await fetchWithTimeout(base, { headers: UA }, 20000);
+  const firstHtml = await firstRes.text();
+  const firstItems = parseSyndicatPage(firstHtml);
+  addItems(firstItems);
+  debug.push({ page: 1, found: firstItems.length, first: firstItems[0]?.name });
 
-  return { results: items, debug };
+  const probes = [
+    base + '?q=z',
+    base + '?search=z',
+    base + '?letter=z',
+    base + '?name=z',
+    base + '?query=z',
+    base + '?s=z'
+  ];
+  let chosenParam = null;
+  for (const u of probes) {
+    try {
+      const res = await fetchWithTimeout(u, { headers: UA }, 20000);
+      const html = await res.text();
+      const items = parseSyndicatPage(html);
+      debug.push({ probe: u, status: res.status, found: items.length, first: items[0]?.name });
+      if (items.length && items[0].name !== firstItems[0]?.name) {
+        chosenParam = u.split('?')[1].split('=')[0];
+        break;
+      }
+    } catch (e) {
+      debug.push({ probe: u, error: e.message });
+    }
+  }
+
+  if (chosenParam) {
+    for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
+      try {
+        const res = await fetchWithTimeout(base + '?' + chosenParam + '=' + letter, { headers: UA }, 20000);
+        const html = await res.text();
+        const items = parseSyndicatPage(html);
+        const added = addItems(items);
+        debug.push({ letter, found: items.length, added });
+      } catch (e) {}
+    }
+  }
+
+  try {
+    const sm = await fetchWithTimeout('https://www.mapsyndicat.com/sitemap.xml', { headers: UA }, 15000);
+    const smText = await sm.text();
+    debug.push({
+      sitemapStatus: sm.status,
+      sitemapLen: smText.length,
+      sitemapLocs: (smText.match(/<loc>/g) || []).slice(0, 5),
+      sitemapSample: [...smText.matchAll(/<loc>([^<]+)<\/loc>/g)].slice(0, 5).map(m => m[1])
+    });
+  } catch (e) {
+    debug.push({ sitemapError: e.message });
+  }
+
+  return { results: all, debug };
 }
 
 function dedupe(list) {
