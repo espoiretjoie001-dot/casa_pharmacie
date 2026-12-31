@@ -17,14 +17,6 @@ function normName(s) {
     .replace(/pharmacie|صيدلية|para|parapharmacie/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
-function stripTags(s) {
-  return String(s || '')
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ').trim();
-}
 
 async function extractBatch(start, count) {
   const res = await fetchWithTimeout('https://pharmap.ma/annuaire/casablanca', { headers: UA }, 15000);
@@ -108,48 +100,39 @@ async function fetchOSM() {
   return [];
 }
 
-function parseSyndicatPage(html) {
-  const blocks = html.split(/<h3[^>]*>/i).slice(1);
-  const out = [];
-  for (const block of blocks) {
-    const name = stripTags((block.match(/^([\s\S]*?)<\/h3>/i) || [])[1] || '');
-    if (!name || name.length > 80) continue;
-    const rest = stripTags(block.replace(/^[\s\S]*?<\/h3>/i, ''));
-    const phoneMatch = rest.match(/\+212[\s\d]{8,14}/);
-    const phone = phoneMatch ? phoneMatch[0].replace(/\s+/g, '') : '';
-    let address = rest.replace(/\+212[\s\d]{8,14}/, '').trim();
-    if (address.length > 160) address = address.slice(0, 160);
-    if (!phone && !/casablanca|الدار البيضاء/i.test(address)) continue;
-    out.push({ name, address, phone, lat: null, lng: null, hours: '', is24h: false, source: 'syndicat' });
+function findArrays(obj, depth = 0) {
+  if (depth > 4 || !obj || typeof obj !== 'object') return [];
+  if (Array.isArray(obj)) {
+    if (obj.length && typeof obj[0] === 'object') return [obj];
+    return [];
   }
+  let out = [];
+  for (const v of Object.values(obj)) out = out.concat(findArrays(v, depth + 1));
   return out;
 }
 
 async function fetchSyndicat() {
-  const base = 'https://www.mapsyndicat.com/pharmacies/casablanca';
   const debug = [];
-  const res = await fetchWithTimeout(base, { headers: UA }, 20000);
-  const html = await res.text();
-  const results = parseSyndicatPage(html);
-  debug.push({ page: 1, found: results.length });
-
-  const srcs = [...new Set([...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]))];
-  debug.push({ scripts: srcs.length });
-
-  for (const src of srcs) {
-    try {
-      const jsUrl = src.startsWith('http') ? src : 'https://www.mapsyndicat.com' + src;
-      const jr = await fetchWithTimeout(jsUrl, { headers: UA }, 15000);
-      const js = await jr.text();
-      const hits = [];
-      for (const m of js.matchAll(/api|pharmacies|offset|loadMore|voir plus/gi)) {
-        const start = Math.max(0, m.index - 90);
-        const snippet = js.slice(start, m.index + 140);
-        if (/fetch\(|api\/|supabase|graphql/i.test(snippet)) hits.push(snippet);
-        if (hits.length >= 6) break;
-      }
-      if (hits.length) debug.push({ file: src.split('/').pop(), len: js.length, hits });
-    } catch (e) {}
+  const url = 'https://www.mapsyndicat.com/pharmacies/data/casablanca.json';
+  const res = await fetchWithTimeout(url, { headers: UA }, 20000);
+  const text = await res.text();
+  debug.push({ url, status: res.status, len: text.length, head: text.slice(0, 300) });
+  let results = [];
+  try {
+    const data = JSON.parse(text);
+    const arrays = findArrays(data).sort((a, b) => b.length - a.length);
+    debug.push({ arrays: arrays.map(a => a.length), sampleKeys: arrays[0] ? Object.keys(arrays[0][0]) : [] });
+    const arr = arrays[0] || [];
+    results = arr.map(p => ({
+      name: p.name || p.nom || p.title || '',
+      address: p.address || p.adresse || p.location || '',
+      phone: p.phone || p.tel || p.telephone || p.contact || '',
+      lat: Number(p.lat ?? p.latitude ?? p.coords?.lat) || null,
+      lng: Number(p.lng ?? p.longitude ?? p.lon ?? p.coords?.lng) || null,
+      hours: '', is24h: false, source: 'syndicat'
+    })).filter(p => p.name);
+  } catch (e) {
+    debug.push({ parseError: e.message });
   }
   return { results, debug };
 }
