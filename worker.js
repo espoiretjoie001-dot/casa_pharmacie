@@ -4,9 +4,7 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type',
   'Content-Type': 'application/json; charset=utf-8'
 };
-
 const CASA_BBOX = '33.44,-7.86,33.72,-7.36';
-const CACHE_TTL = 86400;
 const UA = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36' };
 
 function fetchWithTimeout(url, options = {}, ms = 15000) {
@@ -14,14 +12,11 @@ function fetchWithTimeout(url, options = {}, ms = 15000) {
   const timer = setTimeout(() => ctrl.abort(), ms);
   return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(timer));
 }
-
 function normName(s) {
   return String(s || '').toLowerCase()
     .replace(/pharmacie|صيدلية|para|parapharmacie/g, '')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
-
 function stripTags(s) {
   return String(s || '')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -35,9 +30,8 @@ async function extractBatch(start, count) {
   const res = await fetchWithTimeout('https://pharmap.ma/annuaire/casablanca', { headers: UA }, 15000);
   const html = await res.text();
   const links = [...new Set([...html.matchAll(/href="(\/pharmacie\/[^"]+)"/g)].map(m => m[1]))];
-  const slice = links.slice(start, start + count);
   const out = [];
-  for (const link of slice) {
+  for (const link of links.slice(start, start + count)) {
     try {
       const r = await fetchWithTimeout('https://pharmap.ma' + link, { headers: UA }, 12000);
       const page = await r.text();
@@ -131,72 +125,33 @@ function parseSyndicatPage(html) {
   return out;
 }
 
-function normalizeApiItems(data) {
-  const arr = Array.isArray(data) ? data : (data.results || data.pharmacies || data.items || data.data || []);
-  if (!Array.isArray(arr)) return [];
-  return arr.map(p => ({
-    name: p.name || p.nom || '',
-    address: p.address || p.adresse || '',
-    phone: p.phone || p.tel || p.telephone || '',
-    lat: Number(p.lat ?? p.latitude) || null,
-    lng: Number(p.lng ?? p.longitude ?? p.lon) || null,
-    hours: '', is24h: false, source: 'syndicat'
-  })).filter(p => p.name);
-}
-
 async function fetchSyndicat() {
   const base = 'https://www.mapsyndicat.com/pharmacies/casablanca';
   const debug = [];
-  const all = [];
-  const seen = new Set();
-  const addItems = items => {
-    let added = 0;
-    for (const it of items) {
-      const key = normName(it.name) + '|' + String(it.phone).replace(/\D/g, '').slice(-9);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      all.push(it);
-      added++;
-    }
-    return added;
-  };
+  const res = await fetchWithTimeout(base, { headers: UA }, 20000);
+  const html = await res.text();
+  const results = parseSyndicatPage(html);
+  debug.push({ page: 1, found: results.length });
 
-  const firstRes = await fetchWithTimeout(base, { headers: UA }, 20000);
-  const firstHtml = await firstRes.text();
-  const firstItems = parseSyndicatPage(firstHtml);
-  addItems(firstItems);
-  debug.push({ page: 1, found: firstItems.length });
+  const srcs = [...new Set([...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]))];
+  debug.push({ scripts: srcs.length });
 
-  const apiBase = 'https://www.mapsyndicat.com/api/pharmacies/casablanca';
-  const tries = [
-    { url: apiBase },
-    { url: apiBase + '?offset=50' },
-    { url: apiBase + '?limit=50&offset=50' },
-    { url: apiBase + '?skip=50&take=50' },
-    { url: apiBase + '?start=50' },
-    { url: apiBase + '?from=50&to=100' },
-    { url: apiBase, method: 'POST', body: JSON.stringify({ offset: 50, limit: 50 }) },
-    { url: apiBase, method: 'POST', body: JSON.stringify({ page: 2 }) },
-    { url: 'https://www.mapsyndicat.com/api/pharmacies/Casablanca?offset=50' }
-  ];
-  for (const t of tries) {
+  for (const src of srcs) {
     try {
-      const res = await fetchWithTimeout(t.url, {
-        method: t.method || 'GET',
-        headers: { ...UA, 'Accept': 'application/json', 'Content-Type': 'application/json', 'Referer': base },
-        body: t.body
-      }, 15000);
-      const text = await res.text();
-      let items = [];
-      try { items = normalizeApiItems(JSON.parse(text)); } catch (e) { items = parseSyndicatPage(text); }
-      debug.push({ api: t.url, method: t.method || 'GET', status: res.status, len: text.length, found: items.length, first: items[0]?.name, head: text.slice(0, 200) });
-      if (items.length) addItems(items);
-    } catch (e) {
-      debug.push({ api: t.url, error: e.message });
-    }
+      const jsUrl = src.startsWith('http') ? src : 'https://www.mapsyndicat.com' + src;
+      const jr = await fetchWithTimeout(jsUrl, { headers: UA }, 15000);
+      const js = await jr.text();
+      const hits = [];
+      for (const m of js.matchAll(/api|pharmacies|offset|loadMore|voir plus/gi)) {
+        const start = Math.max(0, m.index - 90);
+        const snippet = js.slice(start, m.index + 140);
+        if (/fetch\(|api\/|supabase|graphql/i.test(snippet)) hits.push(snippet);
+        if (hits.length >= 6) break;
+      }
+      if (hits.length) debug.push({ file: src.split('/').pop(), len: js.length, hits });
+    } catch (e) {}
   }
-
-  return { results: all, debug };
+  return { results, debug };
 }
 
 function dedupe(list) {
@@ -266,8 +221,7 @@ export default {
         let all = [], start = 0, total = 0;
         while (true) {
           s.textContent = 'pharmap: جلب الدفعة من ' + start + '…';
-          const r = await fetch('/extract?start=' + start);
-          const d = await r.json();
+          const d = await (await fetch('/extract?start=' + start)).json();
           total = d.total;
           all = all.concat(d.results);
           s.textContent = 'pharmap: ' + all.length + ' / ' + total;
@@ -294,55 +248,33 @@ export default {
     if (url.pathname === '/extract') {
       const start = Number(url.searchParams.get('start') || 0);
       try {
-        const data = await extractBatch(start, 40);
-        return new Response(JSON.stringify(data, null, 2), { headers: CORS });
+        return new Response(JSON.stringify(await extractBatch(start, 40), null, 2), { headers: CORS });
       } catch (e) {
         return new Response(JSON.stringify({ error: e.message, results: [] }), { status: 500, headers: CORS });
       }
     }
-
     if (url.pathname === '/osm') {
       const osm = await fetchOSM();
       return new Response(JSON.stringify({ count: osm.length, results: osm }), { headers: CORS });
     }
-
     if (url.pathname === '/syndicat') {
       const { results, debug } = await fetchSyndicat();
       const full = url.searchParams.get('full') === '1';
-      return new Response(JSON.stringify({ count: results.length, debug, results: full ? results : results.slice(0, 5) }, null, 2), { headers: CORS });
+      return new Response(JSON.stringify({ count: results.length, debug, results: full ? results : results.slice(0, 3) }, null, 2), { headers: CORS });
     }
 
-    const forceRefresh = url.searchParams.get('refresh') === '1';
-    const cache = caches.default;
-    const cacheKey = new Request(url.origin + '/all-v4', { method: 'GET' });
-    if (!forceRefresh) {
-      const cached = await cache.match(cacheKey);
-      if (cached) return cached;
-    }
-    try {
-      const osm = await fetchOSM();
-      const deduped = dedupe(osm);
-      const body = JSON.stringify({
-        count: deduped.length,
-        sources: { osm: osm.length },
-        updatedAt: new Date().toISOString(),
-        results: deduped.map(p => ({
-          id: p.name + '|' + p.lat.toFixed(4) + '|' + p.lng.toFixed(4),
-          name: p.name, address: p.address, phone: p.phone,
-          lat: p.lat, lng: p.lng, is24h: !!p.is24h,
-          hours: p.hours || '', source: p.source,
-          googleMapsUri: 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng
-        }))
-      });
-      const response = new Response(body, {
-        headers: { ...CORS, 'Cache-Control': 'public, max-age=' + CACHE_TTL }
-      });
-      if (deduped.length) ctx.waitUntil(cache.put(cacheKey, response.clone()));
-      return response;
-    } catch (e) {
-      return new Response(JSON.stringify({ error: e.message || 'error', results: [] }), {
-        status: 500, headers: CORS
-      });
-    }
+    const osm = await fetchOSM();
+    const deduped = dedupe(osm);
+    return new Response(JSON.stringify({
+      count: deduped.length,
+      updatedAt: new Date().toISOString(),
+      results: deduped.map(p => ({
+        id: p.name + '|' + p.lat.toFixed(4) + '|' + p.lng.toFixed(4),
+        name: p.name, address: p.address, phone: p.phone,
+        lat: p.lat, lng: p.lng, is24h: !!p.is24h,
+        hours: p.hours || '', source: p.source,
+        googleMapsUri: 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng
+      }))
+    }), { headers: CORS });
   }
 };
