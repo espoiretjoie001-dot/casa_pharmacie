@@ -133,70 +133,28 @@ function parseSyndicatPage(html) {
 
 async function fetchSyndicat() {
   const base = 'https://www.mapsyndicat.com/pharmacies/casablanca';
-  const debug = [];
-  const all = [];
-  const seen = new Set();
+  const res = await fetchWithTimeout(base, { headers: UA }, 20000);
+  const html = await res.text();
+  const items = parseSyndicatPage(html);
 
-  const firstRes = await fetchWithTimeout(base, { headers: UA }, 20000);
-  const firstHtml = await firstRes.text();
-  const firstItems = parseSyndicatPage(firstHtml);
-  for (const it of firstItems) {
-    seen.add(normName(it.name) + '|' + String(it.phone).replace(/\D/g, '').slice(-9));
-    all.push(it);
-  }
-  debug.push({ page: 1, found: firstItems.length, first: firstItems[0]?.name });
+  const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .map(m => ({ attrs: m[1].trim().slice(0, 120), len: m[2].length, phones: (m[2].match(/\+212/g) || []).length }))
+    .sort((a, b) => b.len - a.len)
+    .slice(0, 8);
 
-  const patterns = [
-    p => base + '?p=' + p,
-    p => base + '/' + p,
-    p => base + '?offset=' + ((p - 1) * 50),
-    p => base + '?start=' + ((p - 1) * 50),
-    p => base + '?page=' + p + '&limit=50',
-    p => base + '?limit=1040',
-    p => base + '?per_page=1040'
-  ];
+  const debug = [{
+    status: res.status,
+    len: html.length,
+    found: items.length,
+    phonesInHtml: (html.match(/\+212/g) || []).length,
+    pharmacieWord: (html.match(/pharmacie/gi) || []).length,
+    hasNextData: html.includes('__NEXT_DATA__'),
+    hasNuxt: html.includes('__NUXT__'),
+    apiHints: [...new Set([...html.matchAll(/["'](\/api\/[^"']+)["']/g)].map(m => m[1]))].slice(0, 10),
+    scripts
+  }];
 
-  let chosen = null;
-  for (let i = 0; i < patterns.length; i++) {
-    try {
-      const u = patterns[i](2);
-      const res = await fetchWithTimeout(u, { headers: UA }, 20000);
-      const html = await res.text();
-      const items = parseSyndicatPage(html);
-      debug.push({ probe: i, url: u, status: res.status, found: items.length, first: items[0]?.name });
-      if (items.length > 60 || (items.length && items[0].name !== firstItems[0]?.name)) {
-        chosen = patterns[i];
-        break;
-      }
-    } catch (e) {
-      debug.push({ probe: i, error: e.message });
-    }
-  }
-
-  if (chosen) {
-    for (let page = 2; page <= 25; page++) {
-      try {
-        const res = await fetchWithTimeout(chosen(page), { headers: UA }, 20000);
-        const html = await res.text();
-        const items = parseSyndicatPage(html);
-        let added = 0;
-        for (const it of items) {
-          const key = normName(it.name) + '|' + String(it.phone).replace(/\D/g, '').slice(-9);
-          if (seen.has(key)) continue;
-          seen.add(key);
-          all.push(it);
-          added++;
-        }
-        debug.push({ page, found: items.length, added });
-        if (!items.length || added === 0) break;
-      } catch (e) {
-        debug.push({ page, error: e.message });
-        break;
-      }
-    }
-  }
-
-  return { results: all, debug };
+  return { results: items, debug };
 }
 
 function dedupe(list) {
