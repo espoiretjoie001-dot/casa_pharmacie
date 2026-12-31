@@ -136,10 +136,10 @@ async function fetchSyndicat() {
   const debug = [];
   const all = [];
   const seen = new Set();
-  for (let page = 1; page <= 25; page++) {
-    const u = page === 1 ? base : base + '?page=' + page;
+  let nextUrl = base;
+  for (let page = 1; page <= 25 && nextUrl; page++) {
     try {
-      const res = await fetchWithTimeout(u, { headers: UA }, 20000);
+      const res = await fetchWithTimeout(nextUrl, { headers: UA }, 20000);
       const html = await res.text();
       const items = parseSyndicatPage(html);
       let added = 0;
@@ -150,8 +150,12 @@ async function fetchSyndicat() {
         all.push(it);
         added++;
       }
-      debug.push({ page, status: res.status, len: html.length, found: items.length, added });
+      const hrefs = [...new Set([...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]))]
+        .filter(h => /casablanca/i.test(h) && /\d|page|offset|p=/i.test(h));
+      debug.push({ page, url: nextUrl, status: res.status, found: items.length, added, links: hrefs.slice(0, 15) });
       if (!items.length || added === 0) break;
+      const next = hrefs.find(h => new RegExp('(^|[^0-9])' + (page + 1) + '([^0-9]|$)').test(h));
+      nextUrl = next ? new URL(next, base).href : null;
     } catch (e) {
       debug.push({ page, error: e.message });
       break;
