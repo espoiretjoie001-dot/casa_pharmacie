@@ -130,6 +130,36 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(request.url);
 
+    if (url.pathname === '/collect') {
+      const page = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <body style="font-family:sans-serif;text-align:center;padding:40px 20px">
+      <h2>جمع صيدليات الدار البيضاء</h2><p id="s">جارٍ البدء…</p>
+      <script>
+      (async () => {
+        const s = document.getElementById('s');
+        let all = [], start = 0, total = 0;
+        while (true) {
+          s.textContent = 'جارٍ جلب الدفعة من ' + start + '…';
+          const r = await fetch('/extract?start=' + start);
+          const d = await r.json();
+          total = d.total;
+          all = all.concat(d.results);
+          s.textContent = 'تم جمع ' + all.length + ' / ' + total;
+          start += 40;
+          if (start >= total) break;
+        }
+        const blob = new Blob([JSON.stringify({ count: all.length, results: all }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'pharmacies.json';
+        a.click();
+        s.textContent = 'انتهى: ' + all.length + ' صيدلية. نزل ملف pharmacies.json';
+      })().catch(e => document.getElementById('s').textContent = 'خطأ: ' + e.message);
+      <\/script></body>`;
+      return new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    }
+
     if (url.pathname === '/extract') {
       const start = Number(url.searchParams.get('start') || 0);
       try {
