@@ -136,31 +136,66 @@ async function fetchSyndicat() {
   const debug = [];
   const all = [];
   const seen = new Set();
-  let nextUrl = base;
-  for (let page = 1; page <= 25 && nextUrl; page++) {
+
+  const firstRes = await fetchWithTimeout(base, { headers: UA }, 20000);
+  const firstHtml = await firstRes.text();
+  const firstItems = parseSyndicatPage(firstHtml);
+  for (const it of firstItems) {
+    seen.add(normName(it.name) + '|' + String(it.phone).replace(/\D/g, '').slice(-9));
+    all.push(it);
+  }
+  debug.push({ page: 1, found: firstItems.length, first: firstItems[0]?.name });
+
+  const patterns = [
+    p => base + '?p=' + p,
+    p => base + '/' + p,
+    p => base + '?offset=' + ((p - 1) * 50),
+    p => base + '?start=' + ((p - 1) * 50),
+    p => base + '?page=' + p + '&limit=50',
+    p => base + '?limit=1040',
+    p => base + '?per_page=1040'
+  ];
+
+  let chosen = null;
+  for (let i = 0; i < patterns.length; i++) {
     try {
-      const res = await fetchWithTimeout(nextUrl, { headers: UA }, 20000);
+      const u = patterns[i](2);
+      const res = await fetchWithTimeout(u, { headers: UA }, 20000);
       const html = await res.text();
       const items = parseSyndicatPage(html);
-      let added = 0;
-      for (const it of items) {
-        const key = normName(it.name) + '|' + String(it.phone).replace(/\D/g, '').slice(-9);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        all.push(it);
-        added++;
+      debug.push({ probe: i, url: u, status: res.status, found: items.length, first: items[0]?.name });
+      if (items.length > 60 || (items.length && items[0].name !== firstItems[0]?.name)) {
+        chosen = patterns[i];
+        break;
       }
-      const hrefs = [...new Set([...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]))]
-        .filter(h => /casablanca/i.test(h) && /\d|page|offset|p=/i.test(h));
-      debug.push({ page, url: nextUrl, status: res.status, found: items.length, added, links: hrefs.slice(0, 15) });
-      if (!items.length || added === 0) break;
-      const next = hrefs.find(h => new RegExp('(^|[^0-9])' + (page + 1) + '([^0-9]|$)').test(h));
-      nextUrl = next ? new URL(next, base).href : null;
     } catch (e) {
-      debug.push({ page, error: e.message });
-      break;
+      debug.push({ probe: i, error: e.message });
     }
   }
+
+  if (chosen) {
+    for (let page = 2; page <= 25; page++) {
+      try {
+        const res = await fetchWithTimeout(chosen(page), { headers: UA }, 20000);
+        const html = await res.text();
+        const items = parseSyndicatPage(html);
+        let added = 0;
+        for (const it of items) {
+          const key = normName(it.name) + '|' + String(it.phone).replace(/\D/g, '').slice(-9);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          all.push(it);
+          added++;
+        }
+        debug.push({ page, found: items.length, added });
+        if (!items.length || added === 0) break;
+      } catch (e) {
+        debug.push({ page, error: e.message });
+        break;
+      }
+    }
+  }
+
   return { results: all, debug };
 }
 
