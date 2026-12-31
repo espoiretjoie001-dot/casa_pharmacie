@@ -5,21 +5,25 @@ const CORS = {
   'Content-Type': 'application/json; charset=utf-8'
 };
 
-// 4 مناطق تغطي كامل الدار البيضاء الكبرى
-const ZONES = [
-  { s: 33.57, w: -7.73, n: 33.70, e: -7.58 }, // NW
-  { s: 33.57, w: -7.58, n: 33.70, e: -7.38 }, // NE
-  { s: 33.46, w: -7.73, n: 33.57, e: -7.58 }, // SW
-  { s: 33.46, w: -7.58, n: 33.57, e: -7.38 }  // SE
-];
+// 8 مناطق (2 صفوف × 4 أعمدة) تغطي كامل الدار البيضاء الكبرى
+const S = 33.44, N = 33.72, W = -7.86, E = -7.36;
+const Z_ROWS = 2, Z_COLS = 4;
+const ZONES = [];
+for (let r = 0; r < Z_ROWS; r++) {
+  for (let c = 0; c < Z_COLS; c++) {
+    ZONES.push({
+      s: S + (N - S) * r / Z_ROWS,
+      n: S + (N - S) * (r + 1) / Z_ROWS,
+      w: W + (E - W) * c / Z_COLS,
+      e: W + (E - W) * (c + 1) / Z_COLS
+    });
+  }
+}
 
 function getCasaNow() {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Africa/Casablanca',
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
+    weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
   }).formatToParts(new Date());
   const get = t => parts.find(x => x.type === t)?.value || '';
   const map = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
@@ -114,52 +118,62 @@ function mapPlace(p) {
   };
 }
 
-async function fetchZoneGoogle(apiKey, zone) {
-  const seen = new Map();
+async function fetchCellGoogle(apiKey, cell) {
   const headers = {
     'Content-Type': 'application/json',
     'X-Goog-Api-Key': apiKey,
-    'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.location,places.currentOpeningHours,places.regularOpeningHours,places.googleMapsUri'
+    // مهم جداً: nextPageToken في الـ FieldMask حتى يعمل الترقيم (الصفحات 2 و3)
+    'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.location,places.currentOpeningHours,places.regularOpeningHours,places.googleMapsUri,nextPageToken'
   };
-  // 3×3 داخل كل منطقة (9 خلايا × 3 صفحات = 27 طلب كحد أقصى لكل استدعاء)
-  const ROWS = 3, COLS = 3;
-  const dLat = (zone.n - zone.s) / ROWS;
-  const dLng = (zone.e - zone.w) / COLS;
-  const radius = Math.round(Math.max(dLat, dLng) * 111000 * 0.65);
-
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const lat = zone.s + dLat * (r + 0.5);
-      const lng = zone.w + dLng * (c + 0.5);
-      let pageToken = null;
-      for (let page = 0; page < 3; page++) {
-        const body = {
-          includedTypes: ['pharmacy'],
-          maxResultCount: 20,
-          languageCode: 'fr',
-          locationRestriction: { circle: { center: { latitude: lat, longitude: lng }, radius } }
-        };
-        if (pageToken) body.pageToken = pageToken;
-        try {
-          const res = await fetch('https://places.googleapis.com/v1/places:searchNearby', {
-            method: 'POST', headers, body: JSON.stringify(body)
-          });
-          if (!res.ok) {
-            if (seen.size === 0) throw Error((await res.text()).slice(0, 250));
-            break;
-          }
-          const data = await res.json();
-          (data.places || []).forEach(p => seen.set(p.id, p));
-          pageToken = data.nextPageToken;
-          if (!pageToken) break;
-          await new Promise(r => setTimeout(r, 140));
-        } catch (e) {
-          if (seen.size === 0) throw e;
-          break;
-        }
+  const out = [];
+  let pageToken = null;
+  for (let page = 0; page < 3; page++) {
+    const body = {
+      includedTypes: ['pharmacy'],
+      maxResultCount: 20,
+      languageCode: 'fr',
+      locationRestriction: {
+        circle: { center: { latitude: cell.lat, longitude: cell.lng }, radius: cell.radius }
       }
+    };
+    if (pageToken) body.pageToken = pageToken;
+
+    try {
+      const res = await fetch('https://places.googleapis.com/v1/places:searchNearby', {
+        method: 'POST', headers, body: JSON.stringify(body)
+      });
+      if (!res.ok) break;
+      const data = await res.json();
+      (data.places || []).forEach(p => out.push(p));
+      pageToken = data.nextPageToken;
+      if (!pageToken) break;
+      await new Promise(r => setTimeout(r, 160));
+    } catch (e) {
+      break;
     }
   }
+  return out;
+}
+
+async function fetchZoneGoogle(apiKey, zone) {
+  const dLat = (zone.n - zone.s) / 3;
+  const dLng = (zone.e - zone.w) / 3;
+  const radius = Math.round(Math.max(dLat, dLng) * 111000 * 0.62);
+  const cells = [];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      cells.push({
+        lat: zone.s + dLat * (r + 0.5),
+        lng: zone.w + dLng * (c + 0.5),
+        radius
+      });
+    }
+  }
+
+  // جلب الخلايا التسع بالتوازي لتسريع التنفيذ (9 × 3 صفحات = 27 طلباً، تحت حد Cloudflare 50)
+  const results = await Promise.all(cells.map(cell => fetchCellGoogle(apiKey, cell)));
+  const seen = new Map();
+  results.flat().forEach(p => seen.set(p.id, p));
   return Array.from(seen.values()).map(mapPlace).filter(p => p.name && p.lat && p.lng);
 }
 
@@ -173,34 +187,31 @@ export default {
 
     const url = new URL(request.url);
     const zParam = url.searchParams.get('z');
-    const zonesToFetch = zParam !== null && zParam !== '' && ZONES[Number(zParam)]
-      ? [ZONES[Number(zParam)]]
-      : ZONES;
+    const force = url.searchParams.get('refresh') === '1';
+    const zoneIdx = Number(zParam);
+
+    if (!Number.isInteger(zoneIdx) || zoneIdx < 0 || zoneIdx >= ZONES.length) {
+      return new Response(JSON.stringify({ error: 'Invalid or missing z (0..7)', zones: ZONES.length, results: [] }), { status: 400, headers: CORS });
+    }
 
     const cache = caches.default;
-    const cacheKey = new Request(url.origin + '/?z=' + (zParam || 'all'), { method: 'GET' });
+    const cacheKey = new Request(`${url.origin}/?z=${zoneIdx}`, { method: 'GET' });
 
-    if (url.searchParams.get('refresh') !== '1') {
+    if (!force) {
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
     }
 
     try {
-      let results = [];
-      const seen = new Map();
-      for (const zone of zonesToFetch) {
-        const list = await fetchZoneGoogle(apiKey, zone);
-        list.forEach(p => seen.set(p.id, p));
-      }
-      results = Array.from(seen.values());
+      const results = await fetchZoneGoogle(apiKey, ZONES[zoneIdx]);
       const body = JSON.stringify({
+        zone: zoneIdx,
         count: results.length,
-        zone: zParam !== null && zParam !== '' ? Number(zParam) : 'all',
         updatedAt: new Date().toISOString(),
         results
       });
       const response = new Response(body, {
-        headers: { ...CORS, 'Cache-Control': 'public, max-age=86400' }
+        headers: { ...CORS, 'Cache-Control': 'public, max-age=259200' } // 3 أيام
       });
       ctx.waitUntil(cache.put(cacheKey, response.clone()));
       return response;
