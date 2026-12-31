@@ -131,6 +131,19 @@ function parseSyndicatPage(html) {
   return out;
 }
 
+function normalizeApiItems(data) {
+  const arr = Array.isArray(data) ? data : (data.results || data.pharmacies || data.items || data.data || []);
+  if (!Array.isArray(arr)) return [];
+  return arr.map(p => ({
+    name: p.name || p.nom || '',
+    address: p.address || p.adresse || '',
+    phone: p.phone || p.tel || p.telephone || '',
+    lat: Number(p.lat ?? p.latitude) || null,
+    lng: Number(p.lng ?? p.longitude ?? p.lon) || null,
+    hours: '', is24h: false, source: 'syndicat'
+  })).filter(p => p.name);
+}
+
 async function fetchSyndicat() {
   const base = 'https://www.mapsyndicat.com/pharmacies/casablanca';
   const debug = [];
@@ -154,24 +167,26 @@ async function fetchSyndicat() {
   addItems(firstItems);
   debug.push({ page: 1, found: firstItems.length });
 
-  const scriptSrcs = [...new Set([...firstHtml.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]))];
-  debug.push({ scriptSrcs: scriptSrcs.slice(0, 20) });
-
   const apiCandidates = [
-    'https://www.mapsyndicat.com/api/pharmacies?city=casablanca&offset=50',
-    'https://www.mapsyndicat.com/api/pharmacies?city=casablanca&page=2',
-    'https://www.mapsyndicat.com/api/pharmacies/casablanca?offset=50',
-    'https://www.mapsyndicat.com/api/pharmacies/casablanca?page=2',
-    'https://www.mapsyndicat.com/pharmacies/casablanca?offset=50&format=json',
-    base + '?_rsc=1&page=2'
+    'https://www.mapsyndicat.com/api/pharmacies',
+    'https://www.mapsyndicat.com/api/pharmacies?city=Casablanca',
+    'https://www.mapsyndicat.com/api/pharmacies?ville=casablanca',
+    'https://www.mapsyndicat.com/api/pharmacies?city=casablanca&limit=50&offset=50',
+    'https://www.mapsyndicat.com/api/pharmacies?city=Casablanca&limit=50&offset=50',
+    'https://www.mapsyndicat.com/api/pharmacies?offset=50&limit=50',
+    'https://www.mapsyndicat.com/api/pharmacies?page=2&limit=50',
+    'https://www.mapsyndicat.com/api/pharmacies?skip=50&take=50',
+    'https://www.mapsyndicat.com/api/pharmacies?cursor=50',
+    'https://www.mapsyndicat.com/api/pharmacies?city=casablanca&skip=50'
   ];
   for (const u of apiCandidates) {
     try {
-      const res = await fetchWithTimeout(u, { headers: { ...UA, 'RSC': '1', 'Next-Router-State-Tree': '%5B%22%22%5D' } }, 15000);
+      const res = await fetchWithTimeout(u, { headers: { ...UA, 'Accept': 'application/json', 'Referer': base } }, 15000);
       const text = await res.text();
-      const items = parseSyndicatPage(text);
-      debug.push({ api: u, status: res.status, len: text.length, found: items.length, first: items[0]?.name, head: text.slice(0, 120) });
-      if (items.length && items[0].name !== firstItems[0]?.name) addItems(items);
+      let items = [];
+      try { items = normalizeApiItems(JSON.parse(text)); } catch (e) { items = parseSyndicatPage(text); }
+      debug.push({ api: u, status: res.status, len: text.length, found: items.length, first: items[0]?.name, head: text.slice(0, 160) });
+      if (items.length) addItems(items);
     } catch (e) {
       debug.push({ api: u, error: e.message });
     }
