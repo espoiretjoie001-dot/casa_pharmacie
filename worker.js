@@ -191,6 +191,21 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(request.url);
 
+    if (url.pathname === '/geocode') {
+      const q = url.searchParams.get('q') || '';
+      const target = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-7.86,33.72,-7.36,33.44&q=' + encodeURIComponent(q);
+      try {
+        const res = await fetchWithTimeout(target, {
+          headers: { 'User-Agent': 'CasaPharmacies/1.0 (contact: espoiretjoie007@gmail.com)', 'Accept': 'application/json' }
+        }, 15000);
+        const data = await res.json();
+        const hit = Array.isArray(data) && data[0] ? { lat: Number(data[0].lat), lng: Number(data[0].lon) } : null;
+        return new Response(JSON.stringify({ hit }), { headers: CORS });
+      } catch (e) {
+        return new Response(JSON.stringify({ hit: null, error: e.message }), { headers: CORS });
+      }
+    }
+
     if (url.pathname === '/collect') {
       const page = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -206,6 +221,7 @@ export default {
         const dLng=(a.lng-b.lng)*111320*Math.cos(a.lat*Math.PI/180);
         return Math.hypot(dLat,dLng);
       };
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
       function dedupe(list){
         const result=[];
         for(const p of list){
@@ -238,6 +254,26 @@ export default {
         }
         return result;
       }
+      async function geocodeOne(p){
+        const queries = [
+          p.name + ', ' + p.address + ', Casablanca',
+          p.address + ', Casablanca',
+          p.name + ', Casablanca'
+        ];
+        for(const q of queries){
+          try{
+            const d = await (await fetch('/geocode?q=' + encodeURIComponent(q))).json();
+            await sleep(1100);
+            if(d.hit && d.hit.lat > 33.44 && d.hit.lat < 33.72 && d.hit.lng > -7.86 && d.hit.lng < -7.36){
+              p.lat = d.hit.lat;
+              p.lng = d.hit.lng;
+              p.geocoded = true;
+              return true;
+            }
+          }catch(e){ await sleep(1100); }
+        }
+        return false;
+      }
       (async () => {
         const s = document.getElementById('s');
         let all = [], start = 0, total = 0;
@@ -254,14 +290,21 @@ export default {
         const osmData = await (await fetch('/osm')).json();
         s.textContent = 'جارٍ جلب MapSyndicat…';
         const synData = await (await fetch('/syndicat?full=1')).json();
-        const merged = dedupe(all.concat(osmData.results || [], synData.results || []));
+        let merged = dedupe(all.concat(osmData.results || [], synData.results || []));
+        const noGeo = merged.filter(p => !p.lat || !p.lng);
+        let fixed = 0;
+        for(let i = 0; i < noGeo.length; i++){
+          s.textContent = 'إحداثيات بالعنوان: ' + (i + 1) + ' / ' + noGeo.length + ' (تلقاو ' + fixed + ')';
+          if(await geocodeOne(noGeo[i])) fixed++;
+        }
+        merged = dedupe(merged);
         const withGeo = merged.filter(p => p.lat && p.lng).length;
         const blob = new Blob([JSON.stringify({ count: merged.length, results: merged }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'pharmacies.json';
         a.click();
-        s.textContent = 'انتهى: pharmap ' + all.length + ' + OSM ' + (osmData.results||[]).length + ' + Syndicat ' + (synData.results||[]).length + ' = بعد الدمج ' + merged.length + ' (منهم ' + withGeo + ' بالإحداثيات)';
+        s.textContent = 'انتهى: pharmap ' + all.length + ' + OSM ' + (osmData.results||[]).length + ' + Syndicat ' + (synData.results||[]).length + ' = بعد الدمج ' + merged.length + ' (منهم ' + withGeo + ' بالإحداثيات، تلقاو بالعنوان ' + fixed + ')';
       })().catch(e => document.getElementById('s').textContent = 'خطأ: ' + e.message);
       <\/script></body>`;
       return new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
