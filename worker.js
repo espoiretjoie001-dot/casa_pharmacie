@@ -14,8 +14,18 @@ function fetchWithTimeout(url, options = {}, ms = 15000) {
 }
 function normName(s) {
   return String(s || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/pharmacie|صيدلية|para|parapharmacie/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+function skeleton(s) {
+  return normName(s)
+    .replace(/\b(el|al|il|le|la|les|de|du|des|ben|ibn)\b/g, ' ')
+    .replace(/ph/g, 'f').replace(/ch/g, 'sh').replace(/kh/g, 'x')
+    .replace(/gh/g, 'g').replace(/ou/g, 'w').replace(/y/g, 'i')
+    .replace(/[aeiou]/g, '')
+    .replace(/(.)\1+/g, '$1')
+    .replace(/\s+/g, '');
 }
 
 async function extractBatch(start, count) {
@@ -102,10 +112,7 @@ async function fetchOSM() {
 
 function findArrays(obj, depth = 0) {
   if (depth > 4 || !obj || typeof obj !== 'object') return [];
-  if (Array.isArray(obj)) {
-    if (obj.length && typeof obj[0] === 'object') return [obj];
-    return [];
-  }
+  if (Array.isArray(obj)) return obj.length && typeof obj[0] === 'object' ? [obj] : [];
   let out = [];
   for (const v of Object.values(obj)) out = out.concat(findArrays(v, depth + 1));
   return out;
@@ -116,12 +123,11 @@ async function fetchSyndicat() {
   const url = 'https://www.mapsyndicat.com/pharmacies/data/casablanca.json';
   const res = await fetchWithTimeout(url, { headers: UA }, 20000);
   const text = await res.text();
-  debug.push({ url, status: res.status, len: text.length, head: text.slice(0, 300) });
+  debug.push({ url, status: res.status, len: text.length });
   let results = [];
   try {
     const data = JSON.parse(text);
     const arrays = findArrays(data).sort((a, b) => b.length - a.length);
-    debug.push({ arrays: arrays.map(a => a.length), sampleKeys: arrays[0] ? Object.keys(arrays[0][0]) : [] });
     const arr = arrays[0] || [];
     results = arr.map(p => ({
       name: p.name || p.nom || p.title || '',
@@ -142,13 +148,15 @@ function dedupe(list) {
   for (const p of list) {
     let merged = false;
     const pPhone = String(p.phone || '').replace(/\D/g, '').slice(-9);
+    const pSkel = skeleton(p.name);
     for (const ex of result) {
       const exPhone = String(ex.phone || '').replace(/\D/g, '').slice(-9);
       const samePhone = pPhone && exPhone && pPhone === exPhone;
-      const n1 = normName(ex.name), n2 = normName(p.name);
-      const sameName = n1 && n2 && n1 === n2;
-      const near = ex.lat && p.lat && Math.abs(ex.lat - p.lat) < 0.00055 && Math.abs(ex.lng - p.lng) < 0.00055;
-      if (samePhone || sameName || (near && (!n1 || !n2 || n1.includes(n2) || n2.includes(n1)))) {
+      const exSkel = skeleton(ex.name);
+      const sameSkel = pSkel && exSkel && pSkel === exSkel;
+      const near = ex.lat && p.lat && Math.abs(ex.lat - p.lat) < 0.0007 && Math.abs(ex.lng - p.lng) < 0.0007;
+      const skelClose = pSkel && exSkel && (pSkel.includes(exSkel) || exSkel.includes(pSkel));
+      if (samePhone || sameSkel || (near && skelClose)) {
         if (!ex.phone && p.phone) ex.phone = p.phone;
         if (!ex.address && p.address) ex.address = p.address;
         if (!ex.lat && p.lat) { ex.lat = p.lat; ex.lng = p.lng; }
@@ -174,19 +182,22 @@ export default {
       <body style="font-family:sans-serif;text-align:center;padding:40px 20px">
       <h2>جمع صيدليات الدار البيضاء</h2><p id="s">جارٍ البدء…</p>
       <script>
-      const norm = s => String(s||'').toLowerCase().replace(/pharmacie|صيدلية|para|parapharmacie/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+      const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/pharmacie|صيدلية|para|parapharmacie/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+      const skel = s => norm(s).replace(/\\b(el|al|il|le|la|les|de|du|des|ben|ibn)\\b/g,' ').replace(/ph/g,'f').replace(/ch/g,'sh').replace(/kh/g,'x').replace(/gh/g,'g').replace(/ou/g,'w').replace(/y/g,'i').replace(/[aeiou]/g,'').replace(/(.)\\1+/g,'$1').replace(/\\s+/g,'');
       function dedupe(list){
         const result=[];
         for(const p of list){
           let merged=false;
           const pPhone=String(p.phone||'').replace(/\\D/g,'').slice(-9);
+          const pSkel=skel(p.name);
           for(const ex of result){
             const exPhone=String(ex.phone||'').replace(/\\D/g,'').slice(-9);
             const samePhone=pPhone&&exPhone&&pPhone===exPhone;
-            const n1=norm(ex.name),n2=norm(p.name);
-            const sameName=n1&&n2&&n1===n2;
-            const near=ex.lat&&p.lat&&Math.abs(ex.lat-p.lat)<0.00055&&Math.abs(ex.lng-p.lng)<0.00055;
-            if(samePhone||sameName||(near&&(!n1||!n2||n1.includes(n2)||n2.includes(n1)))){
+            const exSkel=skel(ex.name);
+            const sameSkel=pSkel&&exSkel&&pSkel===exSkel;
+            const near=ex.lat&&p.lat&&Math.abs(ex.lat-p.lat)<0.0007&&Math.abs(ex.lng-p.lng)<0.0007;
+            const skelClose=pSkel&&exSkel&&(pSkel.includes(exSkel)||exSkel.includes(pSkel));
+            if(samePhone||sameSkel||(near&&skelClose)){
               if(!ex.phone&&p.phone)ex.phone=p.phone;
               if(!ex.address&&p.address)ex.address=p.address;
               if(!ex.lat&&p.lat){ex.lat=p.lat;ex.lng=p.lng;}
