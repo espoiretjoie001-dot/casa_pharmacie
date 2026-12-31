@@ -31,7 +31,6 @@ function stripTags(s) {
     .replace(/\s+/g, ' ').trim();
 }
 
-/* ===== 1) pharmap على دفعات ===== */
 async function extractBatch(start, count) {
   const res = await fetchWithTimeout('https://pharmap.ma/annuaire/casablanca', { headers: UA }, 15000);
   const html = await res.text();
@@ -72,21 +71,25 @@ async function extractBatch(start, count) {
   return { total: links.length, start, count: out.length, results: out };
 }
 
-/* ===== 2) OpenStreetMap ===== */
 async function fetchOSM() {
   const query = `[out:json][timeout:25];(nwr["amenity"="pharmacy"](${CASA_BBOX}););out center;`;
   const mirrors = [
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
-    'https://overpass.private.coffee/api/interpreter'
+    'https://overpass.private.coffee/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
   ];
   for (const mirror of mirrors) {
     try {
       const res = await fetchWithTimeout(mirror, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'CasaPharmacies/1.0 (contact: espoiretjoie007@gmail.com)',
+          'Accept': 'application/json'
+        },
         body: 'data=' + encodeURIComponent(query)
-      }, 20000);
+      }, 25000);
       if (!res.ok) continue;
       const data = await res.json();
       if (!Array.isArray(data.elements) || !data.elements.length) continue;
@@ -111,17 +114,20 @@ async function fetchOSM() {
   return [];
 }
 
-/* ===== 3) MapSyndicat: اسم + عنوان + هاتف، بلا إحداثيات ===== */
 async function fetchSyndicat() {
   const urls = [
     'https://www.mapsyndicat.com/pharmacies/casablanca',
     'https://www.mapsyndicat.com/ar/pharmacies/casablanca'
   ];
+  const debug = [];
   for (const u of urls) {
     try {
       const res = await fetchWithTimeout(u, { headers: UA }, 20000);
-      if (!res.ok) continue;
       const html = await res.text();
+      const h3count = (html.match(/<h3/gi) || []).length;
+      const phones = (html.match(/\+212/g) || []).length;
+      debug.push({ url: u, status: res.status, len: html.length, h3: h3count, phones, head: stripTags(html).slice(0, 200) });
+      if (!res.ok) continue;
       const blocks = html.split(/<h3[^>]*>/i).slice(1);
       const out = [];
       for (const block of blocks) {
@@ -135,10 +141,12 @@ async function fetchSyndicat() {
         if (!/casablanca|الدار البيضاء/i.test(address) && !phone) continue;
         out.push({ name, address, phone, lat: null, lng: null, hours: '', is24h: false, source: 'syndicat' });
       }
-      if (out.length > 100) return out;
-    } catch (e) {}
+      if (out.length > 100) return { results: out, debug };
+    } catch (e) {
+      debug.push({ url: u, error: e.message });
+    }
   }
-  return [];
+  return { results: [], debug };
 }
 
 function dedupe(list) {
@@ -219,7 +227,7 @@ export default {
         s.textContent = 'جارٍ جلب OpenStreetMap…';
         const osmData = await (await fetch('/osm')).json();
         s.textContent = 'جارٍ جلب MapSyndicat…';
-        const synData = await (await fetch('/syndicat')).json();
+        const synData = await (await fetch('/syndicat?full=1')).json();
         const merged = dedupe(all.concat(osmData.results || [], synData.results || []));
         const withGeo = merged.filter(p => p.lat && p.lng).length;
         const blob = new Blob([JSON.stringify({ count: merged.length, results: merged }, null, 2)], { type: 'application/json' });
@@ -249,13 +257,14 @@ export default {
     }
 
     if (url.pathname === '/syndicat') {
-      const syn = await fetchSyndicat();
-      return new Response(JSON.stringify({ count: syn.length, results: syn.slice(0, 5) }), { headers: CORS });
+      const { results, debug } = await fetchSyndicat();
+      const full = url.searchParams.get('full') === '1';
+      return new Response(JSON.stringify({ count: results.length, debug, results: full ? results : results.slice(0, 5) }, null, 2), { headers: CORS });
     }
 
     const forceRefresh = url.searchParams.get('refresh') === '1';
     const cache = caches.default;
-    const cacheKey = new Request(url.origin + '/all-v3', { method: 'GET' });
+    const cacheKey = new Request(url.origin + '/all-v4', { method: 'GET' });
     if (!forceRefresh) {
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
