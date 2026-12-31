@@ -114,39 +114,50 @@ async function fetchOSM() {
   return [];
 }
 
+function parseSyndicatPage(html) {
+  const blocks = html.split(/<h3[^>]*>/i).slice(1);
+  const out = [];
+  for (const block of blocks) {
+    const name = stripTags((block.match(/^([\s\S]*?)<\/h3>/i) || [])[1] || '');
+    if (!name || name.length > 80) continue;
+    const rest = stripTags(block.replace(/^[\s\S]*?<\/h3>/i, ''));
+    const phoneMatch = rest.match(/\+212[\s\d]{8,14}/);
+    const phone = phoneMatch ? phoneMatch[0].replace(/\s+/g, '') : '';
+    let address = rest.replace(/\+212[\s\d]{8,14}/, '').trim();
+    if (address.length > 160) address = address.slice(0, 160);
+    if (!phone && !/casablanca|الدار البيضاء/i.test(address)) continue;
+    out.push({ name, address, phone, lat: null, lng: null, hours: '', is24h: false, source: 'syndicat' });
+  }
+  return out;
+}
+
 async function fetchSyndicat() {
-  const urls = [
-    'https://www.mapsyndicat.com/pharmacies/casablanca',
-    'https://www.mapsyndicat.com/ar/pharmacies/casablanca'
-  ];
+  const base = 'https://www.mapsyndicat.com/pharmacies/casablanca';
   const debug = [];
-  for (const u of urls) {
+  const all = [];
+  const seen = new Set();
+  for (let page = 1; page <= 25; page++) {
+    const u = page === 1 ? base : base + '?page=' + page;
     try {
       const res = await fetchWithTimeout(u, { headers: UA }, 20000);
       const html = await res.text();
-      const h3count = (html.match(/<h3/gi) || []).length;
-      const phones = (html.match(/\+212/g) || []).length;
-      debug.push({ url: u, status: res.status, len: html.length, h3: h3count, phones, head: stripTags(html).slice(0, 200) });
-      if (!res.ok) continue;
-      const blocks = html.split(/<h3[^>]*>/i).slice(1);
-      const out = [];
-      for (const block of blocks) {
-        const name = stripTags((block.match(/^([\s\S]*?)<\/h3>/i) || [])[1] || '');
-        if (!name || name.length > 80) continue;
-        const rest = stripTags(block.replace(/^[\s\S]*?<\/h3>/i, ''));
-        const phoneMatch = rest.match(/\+212[\s\d]{8,14}/);
-        const phone = phoneMatch ? phoneMatch[0].replace(/\s+/g, '') : '';
-        let address = rest.replace(/\+212[\s\d]{8,14}/, '').trim();
-        if (address.length > 160) address = address.slice(0, 160);
-        if (!/casablanca|الدار البيضاء/i.test(address) && !phone) continue;
-        out.push({ name, address, phone, lat: null, lng: null, hours: '', is24h: false, source: 'syndicat' });
+      const items = parseSyndicatPage(html);
+      let added = 0;
+      for (const it of items) {
+        const key = normName(it.name) + '|' + String(it.phone).replace(/\D/g, '').slice(-9);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        all.push(it);
+        added++;
       }
-      if (out.length > 100) return { results: out, debug };
+      debug.push({ page, status: res.status, len: html.length, found: items.length, added });
+      if (!items.length || added === 0) break;
     } catch (e) {
-      debug.push({ url: u, error: e.message });
+      debug.push({ page, error: e.message });
+      break;
     }
   }
-  return { results: [], debug };
+  return { results: all, debug };
 }
 
 function dedupe(list) {
