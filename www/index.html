@@ -479,6 +479,13 @@ async function fetchAll(){
         googleMapsUri: p.googleMapsUri
       }, true);
     });
+    const s = data.sources || {};
+const parts = [];
+if (s.osm) parts.push(`OSM:${s.osm}`);
+if (s.farmaguard) parts.push(`Farm:${s.farmaguard}`);
+if (s.milyasse) parts.push(`Milyasse:${s.milyasse}`);
+if (s.web) parts.push(`Web:${s.web}`);
+sourceLabel = `${placesMap.size} صيدلية` + (parts.length ? ` (${parts.join(' · ')})` : '');
     saveCache();
     sourceLabel = arr.length ? `OpenStreetMap + Farmaguard (${placesMap.size} صيدلية)` : `قائمة احتياطية (${placesMap.size})`;
   }catch(e){
