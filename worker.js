@@ -22,19 +22,26 @@ function normName(s) {
     .trim();
 }
 
-/* ===== الاستخراج من pharmap على دفعات ===== */
+function stripTags(s) {
+  return String(s || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+/* ===== 1) pharmap على دفعات ===== */
 async function extractBatch(start, count) {
   const res = await fetchWithTimeout('https://pharmap.ma/annuaire/casablanca', { headers: UA }, 15000);
   const html = await res.text();
   const links = [...new Set([...html.matchAll(/href="(\/pharmacie\/[^"]+)"/g)].map(m => m[1]))];
   const slice = links.slice(start, start + count);
-
   const out = [];
   for (const link of slice) {
     try {
       const r = await fetchWithTimeout('https://pharmap.ma' + link, { headers: UA }, 12000);
       const page = await r.text();
-
       let name = '', address = '', phone = '', lat = null, lng = null;
       const ld = page.match(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i);
       if (ld) {
@@ -59,14 +66,13 @@ async function extractBatch(start, count) {
         if (g) { lat = Number(g[1]); lng = Number(g[2]); }
       }
       if (!name) name = ((page.match(/<h1[^>]*>([^<]+)<\/h1>/) || [])[1] || '').trim();
-
-      out.push({ name, address, phone, lat, lng, source: 'pharmap', url: 'https://pharmap.ma' + link });
+      out.push({ name, address, phone, lat, lng, hours: '', is24h: false, source: 'pharmap' });
     } catch (e) {}
   }
   return { total: links.length, start, count: out.length, results: out };
 }
 
-/* ===== OpenStreetMap ===== */
+/* ===== 2) OpenStreetMap ===== */
 async function fetchOSM() {
   const query = `[out:json][timeout:25];(nwr["amenity"="pharmacy"](${CASA_BBOX}););out center;`;
   const mirrors = [
@@ -105,15 +111,51 @@ async function fetchOSM() {
   return [];
 }
 
+/* ===== 3) MapSyndicat: اسم + عنوان + هاتف، بلا إحداثيات ===== */
+async function fetchSyndicat() {
+  const urls = [
+    'https://www.mapsyndicat.com/pharmacies/casablanca',
+    'https://www.mapsyndicat.com/ar/pharmacies/casablanca'
+  ];
+  for (const u of urls) {
+    try {
+      const res = await fetchWithTimeout(u, { headers: UA }, 20000);
+      if (!res.ok) continue;
+      const html = await res.text();
+      const blocks = html.split(/<h3[^>]*>/i).slice(1);
+      const out = [];
+      for (const block of blocks) {
+        const name = stripTags((block.match(/^([\s\S]*?)<\/h3>/i) || [])[1] || '');
+        if (!name || name.length > 80) continue;
+        const rest = stripTags(block.replace(/^[\s\S]*?<\/h3>/i, ''));
+        const phoneMatch = rest.match(/\+212[\s\d]{8,14}/);
+        const phone = phoneMatch ? phoneMatch[0].replace(/\s+/g, '') : '';
+        let address = rest.replace(/\+212[\s\d]{8,14}/, '').trim();
+        if (address.length > 160) address = address.slice(0, 160);
+        if (!/casablanca|الدار البيضاء/i.test(address) && !phone) continue;
+        out.push({ name, address, phone, lat: null, lng: null, hours: '', is24h: false, source: 'syndicat' });
+      }
+      if (out.length > 100) return out;
+    } catch (e) {}
+  }
+  return [];
+}
+
 function dedupe(list) {
   const result = [];
   for (const p of list) {
     let merged = false;
+    const pPhone = String(p.phone || '').replace(/\D/g, '').slice(-9);
     for (const ex of result) {
-      const near = Math.abs(ex.lat - p.lat) < 0.00055 && Math.abs(ex.lng - p.lng) < 0.00055;
+      const exPhone = String(ex.phone || '').replace(/\D/g, '').slice(-9);
+      const samePhone = pPhone && exPhone && pPhone === exPhone;
       const n1 = normName(ex.name), n2 = normName(p.name);
-      if (near && (!n1 || !n2 || n1.includes(n2) || n2.includes(n1))) {
+      const sameName = n1 && n2 && n1 === n2;
+      const near = ex.lat && p.lat && Math.abs(ex.lat - p.lat) < 0.00055 && Math.abs(ex.lng - p.lng) < 0.00055;
+      if (samePhone || sameName || (near && (!n1 || !n2 || n1.includes(n2) || n2.includes(n1)))) {
         if (!ex.phone && p.phone) ex.phone = p.phone;
+        if (!ex.address && p.address) ex.address = p.address;
+        if (!ex.lat && p.lat) { ex.lat = p.lat; ex.lng = p.lng; }
         if (!ex.hours && p.hours) ex.hours = p.hours;
         if (p.is24h) ex.is24h = true;
         merged = true;
@@ -136,25 +178,56 @@ export default {
       <body style="font-family:sans-serif;text-align:center;padding:40px 20px">
       <h2>جمع صيدليات الدار البيضاء</h2><p id="s">جارٍ البدء…</p>
       <script>
+      const norm = s => String(s||'').toLowerCase().replace(/pharmacie|صيدلية|para|parapharmacie/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+      function dedupe(list){
+        const result=[];
+        for(const p of list){
+          let merged=false;
+          const pPhone=String(p.phone||'').replace(/\\D/g,'').slice(-9);
+          for(const ex of result){
+            const exPhone=String(ex.phone||'').replace(/\\D/g,'').slice(-9);
+            const samePhone=pPhone&&exPhone&&pPhone===exPhone;
+            const n1=norm(ex.name),n2=norm(p.name);
+            const sameName=n1&&n2&&n1===n2;
+            const near=ex.lat&&p.lat&&Math.abs(ex.lat-p.lat)<0.00055&&Math.abs(ex.lng-p.lng)<0.00055;
+            if(samePhone||sameName||(near&&(!n1||!n2||n1.includes(n2)||n2.includes(n1)))){
+              if(!ex.phone&&p.phone)ex.phone=p.phone;
+              if(!ex.address&&p.address)ex.address=p.address;
+              if(!ex.lat&&p.lat){ex.lat=p.lat;ex.lng=p.lng;}
+              if(!ex.hours&&p.hours)ex.hours=p.hours;
+              if(p.is24h)ex.is24h=true;
+              merged=true;break;
+            }
+          }
+          if(!merged)result.push({...p});
+        }
+        return result;
+      }
       (async () => {
         const s = document.getElementById('s');
         let all = [], start = 0, total = 0;
         while (true) {
-          s.textContent = 'جارٍ جلب الدفعة من ' + start + '…';
+          s.textContent = 'pharmap: جلب الدفعة من ' + start + '…';
           const r = await fetch('/extract?start=' + start);
           const d = await r.json();
           total = d.total;
           all = all.concat(d.results);
-          s.textContent = 'تم جمع ' + all.length + ' / ' + total;
+          s.textContent = 'pharmap: ' + all.length + ' / ' + total;
           start += 40;
           if (start >= total) break;
         }
-        const blob = new Blob([JSON.stringify({ count: all.length, results: all }, null, 2)], { type: 'application/json' });
+        s.textContent = 'جارٍ جلب OpenStreetMap…';
+        const osmData = await (await fetch('/osm')).json();
+        s.textContent = 'جارٍ جلب MapSyndicat…';
+        const synData = await (await fetch('/syndicat')).json();
+        const merged = dedupe(all.concat(osmData.results || [], synData.results || []));
+        const withGeo = merged.filter(p => p.lat && p.lng).length;
+        const blob = new Blob([JSON.stringify({ count: merged.length, results: merged }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'pharmacies.json';
         a.click();
-        s.textContent = 'انتهى: ' + all.length + ' صيدلية. نزل ملف pharmacies.json';
+        s.textContent = 'انتهى: pharmap ' + all.length + ' + OSM ' + (osmData.results||[]).length + ' + Syndicat ' + (synData.results||[]).length + ' = بعد الدمج ' + merged.length + ' (منهم ' + withGeo + ' بالإحداثيات)';
       })().catch(e => document.getElementById('s').textContent = 'خطأ: ' + e.message);
       <\/script></body>`;
       return new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -170,15 +243,23 @@ export default {
       }
     }
 
+    if (url.pathname === '/osm') {
+      const osm = await fetchOSM();
+      return new Response(JSON.stringify({ count: osm.length, results: osm }), { headers: CORS });
+    }
+
+    if (url.pathname === '/syndicat') {
+      const syn = await fetchSyndicat();
+      return new Response(JSON.stringify({ count: syn.length, results: syn.slice(0, 5) }), { headers: CORS });
+    }
+
     const forceRefresh = url.searchParams.get('refresh') === '1';
     const cache = caches.default;
     const cacheKey = new Request(url.origin + '/all-v3', { method: 'GET' });
-
     if (!forceRefresh) {
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
     }
-
     try {
       const osm = await fetchOSM();
       const deduped = dedupe(osm);
@@ -191,11 +272,11 @@ export default {
           name: p.name, address: p.address, phone: p.phone,
           lat: p.lat, lng: p.lng, is24h: !!p.is24h,
           hours: p.hours || '', source: p.source,
-          googleMapsUri: `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`
+          googleMapsUri: 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng
         }))
       });
       const response = new Response(body, {
-        headers: { ...CORS, 'Cache-Control': `public, max-age=${CACHE_TTL}` }
+        headers: { ...CORS, 'Cache-Control': 'public, max-age=' + CACHE_TTL }
       });
       if (deduped.length) ctx.waitUntil(cache.put(cacheKey, response.clone()));
       return response;
