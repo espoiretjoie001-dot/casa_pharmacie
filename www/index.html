@@ -298,22 +298,18 @@ body::before{
 
 <div class="modal" id="settingsModal">
   <div class="modal-box">
-    <h3>⚙️ الإعدادات والمصادر</h3>
+    <h3>⚙️ إعدادات التطبيق</h3>
 
     <div class="field">
-      <label for="workerUrlInput">رابط Cloudflare Worker:</label>
-      <input id="workerUrlInput" type="url" placeholder="https://casa-pharmacie.espoiretjoie007.workers.dev" autocomplete="off">
+      <label for="importFile">استيراد قائمة صيدليات (JSON أو CSV):</label>
+      <input id="importFile" type="file" accept=".json,.csv,.txt">
       <p style="font-size:10.5px;color:var(--muted);line-height:1.6;margin:6px 0 0">
-        مضبوط افتراضياً على الـ Worker الخاص بك لجلب 4 مناطق من Google Places (أسماء + هواتف + أوقات العمل + 24h).
+        JSON: results أو places أو pharmacies مع name, address, phone, lat, lng.
+        CSV: name,address,phone,lat,lng,hours
       </p>
     </div>
 
-    <div class="field">
-      <label for="importFile">استيراد قائمة رسمية (JSON أو CSV):</label>
-      <input id="importFile" type="file" accept=".json,.csv,.txt">
-    </div>
-
-    <button class="modal-btn" id="saveSettingsBtn" type="button">حفظ وإعادة التحميل</button>
+    <button class="modal-btn" id="refreshNowBtn" type="button">🔄 تحديث بيانات الصيدليات</button>
     <button class="modal-btn danger" id="clearDataBtn" type="button">🗑 مسح البيانات المحفوظة</button>
     <button class="modal-btn secondary" id="closeSettingsBtn" type="button">إغلاق</button>
   </div>
@@ -322,10 +318,10 @@ body::before{
 <div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#38bdf8;color:#031322;padding:10px 18px;border-radius:14px;font-weight:800;font-size:12.5px;transition:.25s;z-index:300;pointer-events:none"></div>
 
 <script>
-const DEFAULT_WORKER = 'https://casa-pharmacie.espoiretjoie007.workers.dev';
+const WORKER_URL = 'https://casa-pharmacie.espoiretjoie007.workers.dev';
+const ZONE_COUNT = 8;
 const CASABLANCA = { lat: 33.5731, lng: -7.5898 };
-const CACHE_KEY = 'casa_pharmacies_cache_v13';
-const CONFIG_KEY = 'casa_pharmacies_config_v13';
+const CACHE_KEY = 'casa_pharmacies_public_cache_v3';
 
 const $ = id => document.getElementById(id);
 
@@ -336,7 +332,6 @@ const SEED_PLACES = [
   { id:'seed-25', name:'صيدلية دار بوعزة 24 ساعة', address:'دار بوعزة، الدار البيضاء', phone:'', lat:33.5232, lng:-7.7942, is24h:true, hours:'24 ساعة', source:'seed' }
 ];
 
-let config = { workerUrl: DEFAULT_WORKER };
 let mode = 'open';
 let query = '';
 let placesMap = new Map();
@@ -347,15 +342,6 @@ let visibleCount = 60;
 const normName = s => String(s || '').toLowerCase().replace(/pharmacie|صيدلية|para|parapharmacie/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const AR_DIGITS = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 function cleanPhone(p){ return String(p||'').replace(/[٠-٩]/g,d=>AR_DIGITS[d]||d).replace(/[^+\d]/g,''); }
-
-function loadConfig(){
-  try{
-    const s = JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}');
-    if(s.workerUrl) config.workerUrl = s.workerUrl;
-  }catch(e){}
-  $('workerUrlInput').value = config.workerUrl;
-}
-function saveConfig(){ try{ localStorage.setItem(CONFIG_KEY, JSON.stringify(config)); }catch(e){} }
 
 function calcDistanceKm(lat1,lon1,lat2,lon2){
   const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
@@ -412,7 +398,7 @@ function getStatus(p, now){
   return { code:estOpen?'open':'closed', label:estOpen?'مفتوحة (تقديري)':'مغلقة (تقديري)', open:estOpen, estimated:true };
 }
 
-function fetchWithTimeout(url, options={}, ms=30000){
+function fetchWithTimeout(url, options={}, ms=35000){
   const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(), ms);
   return fetch(url,{...options,signal:ctrl.signal}).finally(()=>clearTimeout(t));
 }
@@ -436,8 +422,8 @@ function addPlace(p, mergeNearby=false){
   if(mergeNearby){
     const np=normName(p.name);
     for(const ex of placesMap.values()){
-      if(Math.abs(ex.lat-p.lat)<0.0006&&Math.abs(ex.lng-p.lng)<0.0006){
-        if(!np||normName(ex.name).includes(np)||np.includes(normName(ex.name))||Math.abs(ex.lat-p.lat)<0.00025){
+      if(Math.abs(ex.lat-p.lat)<0.00055&&Math.abs(ex.lng-p.lng)<0.00055){
+        if(!np||normName(ex.name).includes(np)||np.includes(normName(ex.name))||Math.abs(ex.lat-p.lat)<0.0002){
           if(!ex.phone&&p.phone) ex.phone=p.phone;
           if(p.todayHours) ex.todayHours=p.todayHours;
           if(p.closeTime) ex.closeTime=p.closeTime;
@@ -473,11 +459,10 @@ function loadCache(){
   return false;
 }
 
-async function fetchWorkerZone(zoneIdx){
-  const base=config.workerUrl.replace(/\/+$/,'');
-  const url=`${base}/?z=${zoneIdx}`;
+async function fetchWorkerZone(zoneIdx, force=false){
+  const url=`${WORKER_URL}/?z=${zoneIdx}${force?'&refresh=1':''}`;
   try{
-    const res=await fetchWithTimeout(url,{},30000);
+    const res=await fetchWithTimeout(url,{},35000);
     if(!res.ok) return [];
     const data=await res.json();
     const arr=Array.isArray(data.results)?data.results:[];
@@ -499,27 +484,24 @@ async function fetchWorkerZone(zoneIdx){
   }catch(e){ return []; }
 }
 
-async function fetchAll(){
+async function fetchAll(force=false){
   if(loading) return;
   loading=true;
   placesMap.clear();
   SEED_PLACES.forEach(p=>addPlace(p));
-  sourceLabel='جارٍ جلب 4 مناطق من Google…';
+  sourceLabel='جارٍ جلب 8 مناطق من Google…';
   render();
 
-  let totalAdded=0;
-  for(let z=0;z<4;z++){
-    sourceLabel=`جارٍ جلب المنطقة ${z+1}/4 من Google…`;
+  for(let z=0;z<ZONE_COUNT;z++){
+    sourceLabel=`جارٍ جلب المنطقة ${z+1}/${ZONE_COUNT} من Google…`;
     render();
-    const list=await fetchWorkerZone(z);
-    list.forEach(p=>{ if(addPlace(p,true)) totalAdded++; });
-    if(list.length){
-      sourceLabel=`Google Places (${placesMap.size} صيدلية)`;
-      render();
-    }
+    const list=await fetchWorkerZone(z, force);
+    list.forEach(p=>addPlace(p,true));
+    saveCache();
+    sourceLabel=`Google Places (${placesMap.size} صيدلية)`;
+    render();
   }
 
-  saveCache();
   loading=false;
   sourceLabel=`${placesMap.size} صيدلية`;
   render();
@@ -632,30 +614,108 @@ document.querySelectorAll('.chip').forEach(chip=>{
 });
 
 $('refreshBtn').onclick=async()=>{
-  if(!confirm('إعادة جلب الصيدليات من Google Places (4 مناطق)؟')) return;
+  if(!confirm('إعادة جلب الصيدليات من Google Places (8 مناطق)؟')) return;
   try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
-  await fetchAll();
+  await fetchAll(false);
 };
 
-$('settingsBtn').onclick=()=>{
-  $('workerUrlInput').value=config.workerUrl;
-  $('settingsModal').classList.add('open');
-};
+$('settingsBtn').onclick=()=>$('settingsModal').classList.add('open');
 $('closeSettingsBtn').onclick=()=>$('settingsModal').classList.remove('open');
 $('settingsModal').onclick=e=>{ if(e.target.id==='settingsModal') e.target.classList.remove('open'); };
-$('saveSettingsBtn').onclick=async()=>{
-  config.workerUrl=$('workerUrlInput').value.trim()||DEFAULT_WORKER;
-  saveConfig();
+
+$('refreshNowBtn').onclick=async()=>{
   $('settingsModal').classList.remove('open');
   try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
-  await fetchAll();
+  await fetchAll(false);
 };
+
 $('clearDataBtn').onclick=()=>{
-  try{ localStorage.removeItem(CACHE_KEY); localStorage.removeItem(CONFIG_KEY); }catch(e){}
-  placesMap.clear(); config.workerUrl=DEFAULT_WORKER;
-  $('workerUrlInput').value=config.workerUrl;
+  try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
   $('settingsModal').classList.remove('open');
-  fetchAll();
+  placesMap.clear();
+  SEED_PLACES.forEach(p=>addPlace(p));
+  render();
+};
+
+function parseCSV(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length) return [];
+  const first=lines[0];
+  const sep=first.includes(';')?';':(first.includes('\t')?'\t':',');
+  const splitLine=line=>{
+    const out=[]; let cur='', inQ=false;
+    for(let i=0;i<line.length;i++){
+      const ch=line[i];
+      if(ch==='"'){ inQ=!inQ; continue; }
+      if(ch===sep&&!inQ){ out.push(cur.trim()); cur=''; }
+      else cur+=ch;
+    }
+    out.push(cur.trim()); return out;
+  };
+  let start=0;
+  const head=splitLine(lines[0]).map(h=>h.toLowerCase());
+  const hasHeader=head.some(h=>/name|nom|اسم|address|phone|lat/.test(h));
+  const cols=hasHeader?head:['name','address','phone','lat','lng','hours'];
+  if(hasHeader) start=1;
+  const list=[];
+  for(let i=start;i<lines.length;i++){
+    const parts=splitLine(lines[i]);
+    const obj={};
+    cols.forEach((c,idx)=>{
+      const val=parts[idx]||'';
+      if(/name|nom|اسم/.test(c)) obj.name=val;
+      else if(/addr|عنوان|adresse/.test(c)) obj.address=val;
+      else if(/phone|tel|هاتف/.test(c)) obj.phone=val;
+      else if(/lat/.test(c)) obj.lat=parseFloat(val.replace(',','.'));
+      else if(/lon|lng|long/.test(c)) obj.lng=parseFloat(val.replace(',','.'));
+      else if(/hour|وقت|توقيت/.test(c)) obj.hours=val;
+      else if(/24/.test(c)) obj.is24h=/1|true|yes|oui|نعم/i.test(val);
+    });
+    if(obj.name&&obj.lat&&obj.lng) list.push(obj);
+  }
+  return list;
+}
+
+$('importFile').onchange=e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const text=String(reader.result||'');
+      let arr=[];
+      if(/\.json$/i.test(file.name)||text.trim().startsWith('{')||text.trim().startsWith('[')){
+        const data=JSON.parse(text);
+        arr=Array.isArray(data)?data:(Array.isArray(data.results)?data.results:(Array.isArray(data.places)?data.places:(Array.isArray(data.pharmacies)?data.pharmacies:[])));
+        arr=arr.map(p=>({
+          name:p.name||p.nom||p.displayName?.text||'',
+          address:p.address||p.adresse||p.formattedAddress||'',
+          phone:p.phone||p.tel||p.nationalPhoneNumber||p.internationalPhoneNumber||'',
+          lat:Number(p.lat??p.latitude??p.location?.latitude),
+          lng:Number(p.lng??p.longitude??p.location?.longitude),
+          hours:p.hours||'',
+          is24h:!!p.is24h||/24h|24\/7/i.test(p.hours||''),
+          openNow:typeof p.openNow==='boolean'?p.openNow:undefined,
+          source:'official',
+          googleMapsUri:p.googleMapsUri
+        }));
+      }else{
+        arr=parseCSV(text).map(p=>({...p,source:'official'}));
+      }
+      arr=arr.filter(p=>p.name&&p.lat&&p.lng);
+      let added=0;
+      arr.forEach(p=>{ if(addPlace(p,true)) added++; });
+      saveCache();
+      visibleCount=60;
+      render();
+      showToast(`تم استيراد ${added} صيدلية جديدة (الإجمالي ${placesMap.size})`);
+      $('settingsModal').classList.remove('open');
+    }catch(err){
+      showToast('تعذر قراءة الملف: '+err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
 };
 
 function showToast(msg){
@@ -667,21 +727,13 @@ function showToast(msg){
 }
 
 /* Init */
-loadConfig();
-if(!loadCache()){
+const hadCache = loadCache();
+if(!hadCache){
   SEED_PLACES.forEach(p=>addPlace(p));
-  fetchAll();
-}else{
-  visibleCount=60;
-  render();
-  // تحديث في الخلفية إذا كانت البيانات قديمة
-  try{
-    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
-    if(!c || Date.now()-(c.ts||0) > 6*3600*1000){
-      fetchAll();
-    }
-  }catch(e){}
 }
+visibleCount=60;
+render();
+fetchAll(false);
 </script>
 </body>
 </html>
