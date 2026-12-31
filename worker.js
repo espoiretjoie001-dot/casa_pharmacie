@@ -167,28 +167,32 @@ async function fetchSyndicat() {
   addItems(firstItems);
   debug.push({ page: 1, found: firstItems.length });
 
-  const apiCandidates = [
-    'https://www.mapsyndicat.com/api/pharmacies',
-    'https://www.mapsyndicat.com/api/pharmacies?city=Casablanca',
-    'https://www.mapsyndicat.com/api/pharmacies?ville=casablanca',
-    'https://www.mapsyndicat.com/api/pharmacies?city=casablanca&limit=50&offset=50',
-    'https://www.mapsyndicat.com/api/pharmacies?city=Casablanca&limit=50&offset=50',
-    'https://www.mapsyndicat.com/api/pharmacies?offset=50&limit=50',
-    'https://www.mapsyndicat.com/api/pharmacies?page=2&limit=50',
-    'https://www.mapsyndicat.com/api/pharmacies?skip=50&take=50',
-    'https://www.mapsyndicat.com/api/pharmacies?cursor=50',
-    'https://www.mapsyndicat.com/api/pharmacies?city=casablanca&skip=50'
+  const apiBase = 'https://www.mapsyndicat.com/api/pharmacies/casablanca';
+  const tries = [
+    { url: apiBase },
+    { url: apiBase + '?offset=50' },
+    { url: apiBase + '?limit=50&offset=50' },
+    { url: apiBase + '?skip=50&take=50' },
+    { url: apiBase + '?start=50' },
+    { url: apiBase + '?from=50&to=100' },
+    { url: apiBase, method: 'POST', body: JSON.stringify({ offset: 50, limit: 50 }) },
+    { url: apiBase, method: 'POST', body: JSON.stringify({ page: 2 }) },
+    { url: 'https://www.mapsyndicat.com/api/pharmacies/Casablanca?offset=50' }
   ];
-  for (const u of apiCandidates) {
+  for (const t of tries) {
     try {
-      const res = await fetchWithTimeout(u, { headers: { ...UA, 'Accept': 'application/json', 'Referer': base } }, 15000);
+      const res = await fetchWithTimeout(t.url, {
+        method: t.method || 'GET',
+        headers: { ...UA, 'Accept': 'application/json', 'Content-Type': 'application/json', 'Referer': base },
+        body: t.body
+      }, 15000);
       const text = await res.text();
       let items = [];
       try { items = normalizeApiItems(JSON.parse(text)); } catch (e) { items = parseSyndicatPage(text); }
-      debug.push({ api: u, status: res.status, len: text.length, found: items.length, first: items[0]?.name, head: text.slice(0, 160) });
+      debug.push({ api: t.url, method: t.method || 'GET', status: res.status, len: text.length, found: items.length, first: items[0]?.name, head: text.slice(0, 200) });
       if (items.length) addItems(items);
     } catch (e) {
-      debug.push({ api: u, error: e.message });
+      debug.push({ api: t.url, error: e.message });
     }
   }
 
