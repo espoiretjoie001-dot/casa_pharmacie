@@ -164,7 +164,13 @@ function dedupe(list) {
       const sameSkel = pSkel && exSkel && pSkel === exSkel;
       const dist = distMeters(ex, p);
       const skelClose = pSkel && exSkel && (pSkel.includes(exSkel) || exSkel.includes(pSkel));
-      if (samePhone || sameSkel || dist < 10 || (dist < 70 && skelClose)) {
+      if (samePhone || sameSkel || dist < 30 || (dist < 70 && skelClose)) {
+        if (p.source === 'syndicat' && ex.source !== 'syndicat') {
+          ex.name = p.name;
+          if (p.phone) ex.phone = p.phone;
+          if (p.address) ex.address = p.address;
+          ex.source = 'syndicat';
+        }
         if (!ex.phone && p.phone) ex.phone = p.phone;
         if (!ex.address && p.address) ex.address = p.address;
         if (!ex.lat && p.lat) { ex.lat = p.lat; ex.lng = p.lng; }
@@ -211,7 +217,13 @@ export default {
             const sameSkel=pSkel&&exSkel&&pSkel===exSkel;
             const dist=distM(ex,p);
             const skelClose=pSkel&&exSkel&&(pSkel.includes(exSkel)||exSkel.includes(pSkel));
-            if(samePhone||sameSkel||dist<10||(dist<70&&skelClose)){
+            if(samePhone||sameSkel||dist<30||(dist<70&&skelClose)){
+              if(p.source==='syndicat'&&ex.source!=='syndicat'){
+                ex.name=p.name;
+                if(p.phone)ex.phone=p.phone;
+                if(p.address)ex.address=p.address;
+                ex.source='syndicat';
+              }
               if(!ex.phone&&p.phone)ex.phone=p.phone;
               if(!ex.address&&p.address)ex.address=p.address;
               if(!ex.lat&&p.lat){ex.lat=p.lat;ex.lng=p.lng;}
