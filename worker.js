@@ -6,6 +6,7 @@ const CORS = {
 };
 const CASA_BBOX = '33.44,-7.86,33.72,-7.36';
 const UA = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36' };
+const RANK = { pharmap: 3, syndicat: 2, osm: 1 };
 
 function fetchWithTimeout(url, options = {}, ms = 15000) {
   const ctrl = new AbortController();
@@ -165,11 +166,11 @@ function dedupe(list) {
       const dist = distMeters(ex, p);
       const skelClose = pSkel && exSkel && (pSkel.includes(exSkel) || exSkel.includes(pSkel));
       if (samePhone || sameSkel || dist < 30 || (dist < 70 && skelClose)) {
-        if (p.source === 'syndicat' && ex.source !== 'syndicat') {
+        if ((RANK[p.source] || 0) > (RANK[ex.source] || 0)) {
           ex.name = p.name;
           if (p.phone) ex.phone = p.phone;
           if (p.address) ex.address = p.address;
-          ex.source = 'syndicat';
+          ex.source = p.source;
         }
         if (!ex.phone && p.phone) ex.phone = p.phone;
         if (!ex.address && p.address) ex.address = p.address;
@@ -196,6 +197,7 @@ export default {
       <body style="font-family:sans-serif;text-align:center;padding:40px 20px">
       <h2>جمع صيدليات الدار البيضاء</h2><p id="s">جارٍ البدء…</p>
       <script>
+      const RANK = { pharmap: 3, syndicat: 2, osm: 1 };
       const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/pharmacie|صيدلية|para|parapharmacie/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
       const skel = s => norm(s).replace(/\\b(el|al|il|le|la|les|de|du|des|ben|ibn)\\b/g,' ').replace(/\\b(el|al)(?=[a-z]{3,})/g,'').replace(/\\b[a-z]\\b/g,' ').replace(/ph/g,'f').replace(/ch/g,'sh').replace(/kh/g,'x').replace(/gh/g,'g').replace(/ou/g,'w').replace(/y/g,'i').replace(/[aeiou]/g,'').replace(/(.)\\1+/g,'$1').replace(/\\s+/g,'');
       const distM = (a,b) => {
@@ -218,11 +220,11 @@ export default {
             const dist=distM(ex,p);
             const skelClose=pSkel&&exSkel&&(pSkel.includes(exSkel)||exSkel.includes(pSkel));
             if(samePhone||sameSkel||dist<30||(dist<70&&skelClose)){
-              if(p.source==='syndicat'&&ex.source!=='syndicat'){
+              if((RANK[p.source]||0)>(RANK[ex.source]||0)){
                 ex.name=p.name;
                 if(p.phone)ex.phone=p.phone;
                 if(p.address)ex.address=p.address;
-                ex.source='syndicat';
+                ex.source=p.source;
               }
               if(!ex.phone&&p.phone)ex.phone=p.phone;
               if(!ex.address&&p.address)ex.address=p.address;
