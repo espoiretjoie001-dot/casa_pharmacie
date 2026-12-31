@@ -319,14 +319,16 @@ body::before{
 
 <script>
 const WORKER_URL = 'https://casa-pharmacie.espoiretjoie007.workers.dev';
-const ZONE_COUNT = 8;
 const CASABLANCA = { lat: 33.5731, lng: -7.5898 };
-const CACHE_KEY = 'casa_pharmacies_public_cache_v3';
+const CACHE_KEY = 'casa_pharmacies_osm_cache_v1';
 
 const $ = id => document.getElementById(id);
 
 const SEED_PLACES = [
   { id:'seed-1', name:'Pharmacie & Parapharmacie Emeraude', address:'Boulevard El Qods، قرب السالمية 1، الدار البيضاء', phone:'', lat:33.5862, lng:-7.5683, is24h:true, hours:'24 ساعة', source:'seed' },
+  { id:'seed-2', name:'صيدلية شارع القدس', address:'Bd El Qods، الدار البيضاء', phone:'', lat:33.5891, lng:-7.5732, is24h:false, hours:'08:30 – 20:00', source:'seed' },
+  { id:'seed-3', name:'صيدلية الشعب', address:'N°23-25, Rue 226، الدار البيضاء', phone:'', lat:33.5920, lng:-7.5620, is24h:false, hours:'08:30 – 20:45', source:'seed' },
+  { id:'seed-4', name:'صيدلية الأنفا', address:'حي أنفا، الدار البيضاء', phone:'', lat:33.5885, lng:-7.6605, is24h:false, hours:'08:00 – 20:00', source:'seed' },
   { id:'seed-5', name:'صيدلية المعاريف', address:'شارع الزرقطوني، المعاريف، الدار البيضاء', phone:'', lat:33.5821, lng:-7.6324, is24h:false, hours:'08:30 – 20:30', source:'seed' },
   { id:'seed-17', name:'صيدلية وسط المدينة 24 ساعة', address:'وسط المدينة، الدار البيضاء', phone:'', lat:33.5923, lng:-7.6182, is24h:true, hours:'24 ساعة', source:'seed' },
   { id:'seed-25', name:'صيدلية دار بوعزة 24 ساعة', address:'دار بوعزة، الدار البيضاء', phone:'', lat:33.5232, lng:-7.7942, is24h:true, hours:'24 ساعة', source:'seed' }
@@ -384,10 +386,6 @@ function evalHoursString(hours, now){
 function getStatus(p, now){
   const is24=!!p.is24h||/24\s*\/\s*7|24h|24\s*ساعة|24 ساعة|24\/24/i.test(p.hours||'');
   if(is24) return { code:'h24', label:'24 ساعة', open:true, estimated:false };
-  if(p.source==='google'&&typeof p.openNow==='boolean'){
-    const lbl=p.openNow?(p.closeTime&&p.closeTime!=='24h'?'مفتوحة · يغلق '+p.closeTime:'مفتوحة الآن'):'مغلقة';
-    return { code:p.openNow?'open':'closed', label:lbl, open:p.openNow, estimated:false };
-  }
   const hours=(p.hours||'').trim();
   if(hours){
     const ev=evalHoursString(hours,now);
@@ -413,10 +411,7 @@ function addPlace(p, mergeNearby=false){
     const ex=placesMap.get(p.id);
     if(!ex.phone&&p.phone) ex.phone=p.phone;
     if(!ex.hours&&p.hours) ex.hours=p.hours;
-    if(!ex.todayHours&&p.todayHours) ex.todayHours=p.todayHours;
-    if(!ex.closeTime&&p.closeTime) ex.closeTime=p.closeTime;
     if(p.is24h) ex.is24h=true;
-    if(typeof p.openNow==='boolean'&&p.source==='google'){ ex.openNow=p.openNow; ex.source='google'; }
     return false;
   }
   if(mergeNearby){
@@ -425,11 +420,8 @@ function addPlace(p, mergeNearby=false){
       if(Math.abs(ex.lat-p.lat)<0.00055&&Math.abs(ex.lng-p.lng)<0.00055){
         if(!np||normName(ex.name).includes(np)||np.includes(normName(ex.name))||Math.abs(ex.lat-p.lat)<0.0002){
           if(!ex.phone&&p.phone) ex.phone=p.phone;
-          if(p.todayHours) ex.todayHours=p.todayHours;
-          if(p.closeTime) ex.closeTime=p.closeTime;
           if(p.hours) ex.hours=p.hours;
           if(p.is24h) ex.is24h=true;
-          if(typeof p.openNow==='boolean'){ ex.openNow=p.openNow; ex.source='google'; }
           if(p.googleMapsUri) ex.googleMapsUri=p.googleMapsUri;
           return false;
         }
@@ -459,51 +451,42 @@ function loadCache(){
   return false;
 }
 
-async function fetchWorkerZone(zoneIdx, force=false){
-  const url=`${WORKER_URL}/?z=${zoneIdx}${force?'&refresh=1':''}`;
-  try{
-    const res=await fetchWithTimeout(url,{},35000);
-    if(!res.ok) return [];
-    const data=await res.json();
-    const arr=Array.isArray(data.results)?data.results:[];
-    return arr.map(p=>({
-      id:p.id?('google-'+p.id):undefined,
-      name:p.name,
-      address:p.address||'',
-      phone:p.phone||'',
-      lat:Number(p.lat),
-      lng:Number(p.lng),
-      is24h:!!p.is24h,
-      openNow:typeof p.openNow==='boolean'?p.openNow:undefined,
-      hours:p.hours||'',
-      todayHours:p.todayHours||'',
-      closeTime:p.closeTime||'',
-      source:'google',
-      googleMapsUri:p.googleMapsUri
-    })).filter(p=>p.name&&p.lat&&p.lng);
-  }catch(e){ return []; }
-}
-
-async function fetchAll(force=false){
+async function fetchAll(){
   if(loading) return;
   loading=true;
   placesMap.clear();
   SEED_PLACES.forEach(p=>addPlace(p));
-  sourceLabel='جارٍ جلب 8 مناطق من Google…';
+  sourceLabel='جارٍ جلب الصيدليات (OpenStreetMap + Farmaguard)…';
   render();
 
-  for(let z=0;z<ZONE_COUNT;z++){
-    sourceLabel=`جارٍ جلب المنطقة ${z+1}/${ZONE_COUNT} من Google…`;
-    render();
-    const list=await fetchWorkerZone(z, force);
-    list.forEach(p=>addPlace(p,true));
+  try{
+    const res = await fetchWithTimeout(WORKER_URL, {}, 35000);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+    const arr = Array.isArray(data.results)?data.results:[];
+    arr.forEach(p=>{
+      addPlace({
+        id: p.id ? (p.source==='osm' ? p.id : 'w-' + p.id) : undefined,
+        name: p.name,
+        address: p.address || '',
+        phone: p.phone || '',
+        lat: Number(p.lat),
+        lng: Number(p.lng),
+        is24h: !!p.is24h,
+        hours: p.hours || '',
+        source: p.source || 'osm',
+        googleMapsUri: p.googleMapsUri
+      }, true);
+    });
     saveCache();
-    sourceLabel=`Google Places (${placesMap.size} صيدلية)`;
-    render();
+    sourceLabel = arr.length ? `OpenStreetMap + Farmaguard (${placesMap.size} صيدلية)` : `قائمة احتياطية (${placesMap.size})`;
+  }catch(e){
+    sourceLabel = `قائمة احتياطية (${placesMap.size})`;
+    showToast('تعذر جلب الصيدليات: ' + (e.message || 'شبكة'), 4000);
   }
 
   loading=false;
-  sourceLabel=`${placesMap.size} صيدلية`;
   render();
 }
 
@@ -549,8 +532,7 @@ function render(){
     const distTxt=p.dist?`${p.dist.toFixed(1)} كم`:'';
     const mapsUrl=p.googleMapsUri||`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
     const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
-    let hoursLine=p.todayHours||p.hours||'';
-    if(p.closeTime&&p.closeTime!=='24h'&&st.open) hoursLine+=(hoursLine?' · ':'')+'يغلق '+p.closeTime;
+    const hoursLine=p.hours||'';
     const hoursColor=st.open?'#93c5fd':'#fbbf24';
 
     return `
@@ -614,9 +596,9 @@ document.querySelectorAll('.chip').forEach(chip=>{
 });
 
 $('refreshBtn').onclick=async()=>{
-  if(!confirm('إعادة جلب الصيدليات من Google Places (8 مناطق)؟')) return;
+  if(!confirm('إعادة جلب الصيدليات من OpenStreetMap + Farmaguard؟')) return;
   try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
-  await fetchAll(false);
+  await fetchAll();
 };
 
 $('settingsBtn').onclick=()=>$('settingsModal').classList.add('open');
@@ -626,7 +608,7 @@ $('settingsModal').onclick=e=>{ if(e.target.id==='settingsModal') e.target.class
 $('refreshNowBtn').onclick=async()=>{
   $('settingsModal').classList.remove('open');
   try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
-  await fetchAll(false);
+  await fetchAll();
 };
 
 $('clearDataBtn').onclick=()=>{
@@ -695,7 +677,6 @@ $('importFile').onchange=e=>{
           lng:Number(p.lng??p.longitude??p.location?.longitude),
           hours:p.hours||'',
           is24h:!!p.is24h||/24h|24\/7/i.test(p.hours||''),
-          openNow:typeof p.openNow==='boolean'?p.openNow:undefined,
           source:'official',
           googleMapsUri:p.googleMapsUri
         }));
@@ -718,22 +699,21 @@ $('importFile').onchange=e=>{
   e.target.value='';
 };
 
-function showToast(msg){
+function showToast(msg, ms=3000){
   const t=$('toast');
   t.textContent=msg;
   t.style.transform='translateX(-50%) translateY(0)';
   clearTimeout(t._timer);
-  t._timer=setTimeout(()=>{ t.style.transform='translateX(-50%) translateY(90px)'; },3000);
+  t._timer=setTimeout(()=>{ t.style.transform='translateX(-50%) translateY(90px)'; }, ms);
 }
 
 /* Init */
-const hadCache = loadCache();
-if(!hadCache){
+if(!loadCache()){
   SEED_PLACES.forEach(p=>addPlace(p));
 }
 visibleCount=60;
 render();
-fetchAll(false);
+fetchAll();
 </script>
 </body>
 </html>
