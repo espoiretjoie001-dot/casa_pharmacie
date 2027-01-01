@@ -1,5 +1,5 @@
 {
-  "count": 1238,
+  "count": 1245,
   "results": [
     {
       "name": "Grande Pharmacie Normale",
@@ -12445,6 +12445,83 @@
       "hours": "",
       "is24h": false,
       "source": "comment.ma-approx"
+    },
+    {
+      "id": "manual-saadia",
+      "name": "Pharmacie Saadia",
+      "address": "88 Av. des Forces Auxiliaires, Hay Rajaa 2, Bournazel, Casablanca",
+      "phone": "0522705332",
+      "lat": 33.574482,
+      "lng": -7.550414,
+      "hours": "",
+      "is24h": false,
+      "source": "manual"
+    },
+    {
+      "id": "google-elahdeljadid",
+      "name": "Pharmacie El Ahd El Jadid",
+      "address": "43 Bd de la Grande Ceinture, Casablanca",
+      "phone": "",
+      "lat": 33.5814694,
+      "lng": -7.5632876,
+      "hours": "24/24",
+      "is24h": true,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-durif",
+      "name": "Pharmacie Du Rif",
+      "address": "306 Bd Mohammed VI, Casablanca",
+      "phone": "",
+      "lat": 33.594167,
+      "lng": -7.6113267,
+      "hours": "24/24",
+      "is24h": true,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-rachid",
+      "name": "Pharmacie Rachid",
+      "address": "Av. Sakia El Hamra, Casablanca",
+      "phone": "",
+      "lat": 33.5463631,
+      "lng": -7.5694031,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-salim",
+      "name": "Pharmacie Salim",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.5378244,
+      "lng": -7.5671151,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-ouzineb",
+      "name": "Pharmacie Ouzineb",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.5743203,
+      "lng": -7.6220892,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-alwiampharmacy",
+      "name": "Al Wiam Pharmacy",
+      "address": "1 Rue 18, Casablanca",
+      "phone": "",
+      "lat": 33.5769924,
+      "lng": -7.6304863,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
     }
   ],
   "pharmacies": []
