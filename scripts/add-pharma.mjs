@@ -12,21 +12,36 @@ const known = new Set(list
   .filter(p => p.lat > 33.4 && p.lat < 33.75 && p.lng > -7.8 && p.lng < -7.35)
   .map(p => norm(p.name)));
 
-const urls = [
-  'https://comment.ma/pharmacies-a-casablanca/',
-  'https://comment.ma/pharmacie-a-casablanca/',
-  'https://comment.ma/pharmacies-casablanca.html',
-  'https://comment.ma/pharmacies/a-casablanca/',
-  'https://comment.ma/pharmacies/casablanca/'
-];
-let html = '';
-for (const u of urls) {
-  try {
-    const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-    console.log(u, r.status);
-    if (r.ok) { html = await r.text(); break; }
-  } catch (e) { console.log(u, e.message); }
+const get = async u => {
+  const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  console.log(u, r.status);
+  return r.ok ? await r.text() : '';
+};
+
+// 1) find the real page URL in the sitemaps
+let pageUrl = '';
+const maps = ['https://comment.ma/sitemap.xml', 'https://comment.ma/wp-sitemap.xml',
+  'https://comment.ma/sitemap_index.xml', 'https://comment.ma/robots.txt'];
+const seen = new Set();
+for (const m of maps) {
+  if (pageUrl) break;
+  const txt = await get(m).catch(() => '');
+  const links = [...txt.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(x => x[0]);
+  for (const l of links) {
+    if (/pharmac/i.test(l) && /casablanca/i.test(l)) { pageUrl = l; break; }
+  }
+  if (pageUrl) break;
+  for (const l of links.filter(x => /sitemap/i.test(x) && !seen.has(x)).slice(0, 30)) {
+    seen.add(l);
+    const sub = await get(l).catch(() => '');
+    const hit = [...sub.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(x => x[0])
+      .find(x => /pharmac/i.test(x) && /casablanca/i.test(x));
+    if (hit) { pageUrl = hit; break; }
+  }
 }
+console.log('Page URL:', pageUrl || 'NOT FOUND');
+
+const html = pageUrl ? await get(pageUrl).catch(() => '') : '';
 const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ')
   .replace(/<style[\s\S]*?<\/style>/g, ' ')
   .replace(/<[^>]+>/g, '\n')
@@ -35,7 +50,7 @@ const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ')
 
 const found = [];
 for (let i = 0; i < text.length; i++) {
-  if (/^Pharmacie\s+/i.test(text[i]) && /sidi othmane et mly rachid/i.test(text[i + 1] || '')) {
+  if (/^Pharmacie\s+/i.test(text[i]) && /sidi othmane/i.test(text[i + 1] || '')) {
     found.push({ name: text[i], address: text[i + 2] || '' });
   }
 }
