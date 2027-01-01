@@ -11,7 +11,16 @@
       "is24h": false,
       "source": "pharmap"
     },
-    {"name":"صيدلية عثماني","address":"Rue 43, قرب Avenue des Forces Auxiliaires، الدار البيضاء","phone":"","lat":33.5759093,"lng":-7.5439151,"is24h":false,"hours":"","source":"manual"},
+    {
+      "name": "صيدلية عثماني",
+      "address": "Rue 43, قرب Avenue des Forces Auxiliaires، الدار البيضاء",
+      "phone": "",
+      "lat": 33.5759093,
+      "lng": -7.5439151,
+      "is24h": false,
+      "hours": "",
+      "source": "manual"
+    },
     {
       "name": "Nouvelle Pharmacie AlAmal",
       "address": "avenue D (hay Mohammadi)   Bloc Kodia 1 n°44 Hay Mohammadi Casablanca Casablanca",
@@ -11898,5 +11907,6 @@
       "is24h": false,
       "source": "syndicat"
     }
-  ]
+  ],
+  "pharmacies": []
 }
