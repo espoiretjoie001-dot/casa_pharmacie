@@ -1,5 +1,5 @@
 {
-  "count": 1330,
+  "count": 1345,
   "results": [
     {
       "name": "Grande Pharmacie Normale",
@@ -13454,6 +13454,171 @@
       "phone": "0522724139",
       "lat": 33.5650954,
       "lng": -7.5426524,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-azharessalam",
+      "name": "Azhar Essalam Pharmacy",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.5399375,
+      "lng": -7.691799999999999,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-haffarin",
+      "name": "Pharmacie Haffarin",
+      "address": "Rue de Smyrne, Casablanca",
+      "phone": "",
+      "lat": 33.573266,
+      "lng": -7.6032552,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-15ramadan",
+      "name": "Pharmacie 15 Ramadan",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.58696249999999,
+      "lng": -7.60814375,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-alfida",
+      "name": "Pharmacie Al Fida",
+      "address": "Bd El Fida, Casablanca",
+      "phone": "",
+      "lat": 33.56763749999999,
+      "lng": -7.605737499999999,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-derbbouchentouf",
+      "name": "Pharmacie Derb Bouchentouf",
+      "address": "223 Rue 40, Derb Bouchentouf, Casablanca",
+      "phone": "",
+      "lat": 33.5702375,
+      "lng": -7.607424999999999,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-aljawhara",
+      "name": "Pharmacie Al Jawhara",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.5664625,
+      "lng": -7.62855,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-attaysir",
+      "name": "Pharmacie Attaysir",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.572687499999994,
+      "lng": -7.628925,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-assem",
+      "name": "Pharmacie Assem",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.6000875,
+      "lng": -7.537456249999999,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-arrimaleeddahabia",
+      "name": "Pharmacie Arrimale Eddahabia",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.6173625,
+      "lng": -7.536768749999999,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-saad",
+      "name": "Pharmacie Saad",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.55918749999999,
+      "lng": -7.6384875,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-louvre",
+      "name": "Louvre Pharmacy",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.5824625,
+      "lng": -7.6308,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-tariq",
+      "name": "Pharmacie Tariq",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.6080875,
+      "lng": -7.515299999999999,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-elhoudaderbsoltane",
+      "name": "Pharmacie El Houda Derb Soltane",
+      "address": "Derb Soltane, Casablanca",
+      "phone": "",
+      "lat": 33.5702875,
+      "lng": -7.6098,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-younes",
+      "name": "Pharmacie Younes",
+      "address": "Casablanca",
+      "phone": "",
+      "lat": 33.6015125,
+      "lng": -7.53295625,
+      "hours": "",
+      "is24h": false,
+      "source": "google-screenshot"
+    },
+    {
+      "id": "google-abouchouaibdoukali",
+      "name": "Pharmacie Abou Chouaib Doukali",
+      "address": "834 Bd Aba Chouaib Doukali, Casablanca",
+      "phone": "",
+      "lat": 33.5630625,
+      "lng": -7.593831249999999,
       "hours": "",
       "is24h": false,
       "source": "google-screenshot"
