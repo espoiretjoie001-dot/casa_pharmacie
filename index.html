@@ -272,4 +272,31 @@ function setQuery(v){query=v;$('searchInput').value=v;$('clearSearchBtn').classL
 $('searchInput').addEventListener('input',e=>setQuery(e.target.value));
 $('clearSearchBtn').onclick=()=>setQuery('');
 $('refreshBtn').onclick=async()=>{fetchGarde();if(!confirm('إعادة قراءة قائمة الصيدليات؟'))return;try{localStorage.removeItem(CACHE_KEY);}catch(e){}await fetchAll();};
-$('settingsBtn').onclick=()=>$('settingsModal').classList.add('
+$('settingsBtn').onclick=()=>$('settingsModal').classList.add('open');
+$('closeSettingsBtn').onclick=()=>$('settingsModal').classList.remove('open');
+$('settingsModal').addEventListener('click',e=>{if(e.target.id==='settingsModal')e.target.classList.remove('open');});
+$('refreshNowBtn').onclick=async()=>{$('settingsModal').classList.remove('open');try{localStorage.removeItem(CACHE_KEY);}catch(e){}await fetchAll();await fetchGarde();showToast('تم التحديث');};
+$('clearDataBtn').onclick=()=>{try{localStorage.removeItem(CACHE_KEY);}catch(e){}placesMap.clear();gardePlaces=[];render();showToast('تم مسح البيانات المحفوظة');};
+$('importFile').addEventListener('change',async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const data=JSON.parse(await f.text());
+const arr=Array.isArray(data)?data:(data.results||[]);
+placesMap.clear();
+arr.forEach(p=>addPlace({name:p.name,address:p.address||'',phone:p.phone||'',lat:Number(p.lat),lng:Number(p.lng),is24h:!!p.is24h,hours:p.hours||'',source:'import'},true));
+saveCache();render();showToast('تم استيراد '+placesMap.size+' صيدلية');
+}catch(err){showToast('ملف غير صالح: '+(err.message||'خطأ'),4000);}
+});
+let toastTimer=null;
+function showToast(msg,ms=2500){
+const t=$('toast');t.textContent=msg;
+t.style.transform='translateX(-50%) translateY(0)';
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>{t.style.transform='translateX(-50%) translateY(90px)';},ms);
+}
+if(loadCache())render();
+fetchAll();
+fetchGarde();
+</script>
+</body>
+</html>
