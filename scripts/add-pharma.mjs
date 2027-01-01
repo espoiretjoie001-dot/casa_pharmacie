@@ -363,7 +363,17 @@ for (const [name, code, address, is24h, phone] of fromGoogle) {
   added++;
   console.log('Added:', name, pos.lat.toFixed(5), pos.lng.toFixed(5));
 }
-
+// Fix Pharmacie Otmani location
+for (const p of list) {
+  if (/otmani|عثماني/i.test(p.name)) {
+    p.lat = 33.5759093;
+    p.lng = -7.5439151;
+    p.address = '114 Rue 20, Hay El Massira 2, Bournazel, Casablanca';
+    p.phone = '0522703473';
+    p.source = 'manual-fix';
+    console.log('Fixed:', p.name, p.lat, p.lng);
+  }
+}
 if (!Array.isArray(data)) { data.results = list; data.count = list.length; }
 fs.writeFileSync('pharmacies.json', JSON.stringify(data, null, 2));
 console.log('Added:', added, 'Approx:', approx, 'Skipped:', skipped, 'Total:', list.length);
