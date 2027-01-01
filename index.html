@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#06131f">
 <title>صيدليات الدار البيضاء</title>
 <style>
-:root{--bg1:#05111c;--bg2:#0b2236;--glass:rgba(16,34,52,0.84);--glass-border:rgba(255,255,255,0.12);--text:#f1f7fc;--muted:#93aec4;--primary:#22c55e;--primary-glow:rgba(34,197,94,0.35);--blue:#38bdf8;--amber:#f59e0b;--red:#ef4444}
+:root{--bg1:#05111c;--bg2:#0b2236;--glass:rgba(16,34,52,0.84);--glass-border:rgba(255,255,255,0.12);--text:#f1f7fc;--muted:#93aec4;--primary:#22c55e;--primary-glow:rgba(34,197,94,0.35);--blue:#38bdf8;--amber:#f59e0b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg1);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;user-select:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 12%,rgba(34,197,94,0.18),transparent 45%),radial-gradient(circle at 85% 85%,rgba(56,189,248,0.16),transparent 45%),linear-gradient(160deg,var(--bg2),var(--bg1))}
@@ -16,9 +16,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .brand-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#22c55e,#0d9488);display:grid;place-items:center;font-size:22px;color:#03150c;box-shadow:0 6px 20px var(--primary-glow)}
 .brand h1{font-size:15px;margin:0;font-weight:800}
 .brand p{font-size:10px;margin:0;color:var(--muted)}
-.icon-btn{width:42px;height:42px;border-radius:13px;background:var(--glass);border:1px solid var(--glass-border);color:var(--blue);font-size:19px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.icon-btn{width:42px;height:42px;border-radius:13px;background:var(--glass);border:1px solid var(--glass-border);color:var(--blue);font-size:19px;display:grid;place-items:center;cursor:pointer}
 .segmented{display:flex;padding:4px;gap:4px;flex:none;background:var(--glass);border:1px solid var(--glass-border);border-radius:16px}
-.seg-btn{flex:1;padding:9px 4px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.seg-btn{flex:1;padding:9px 4px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;border-radius:12px;cursor:pointer}
 .seg-btn.active{background:linear-gradient(135deg,rgba(34,197,94,0.28),rgba(34,197,94,0.08));color:#fff;box-shadow:inset 0 0 0 1px var(--primary),0 4px 12px #0004}
 .search-box{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:0 10px;flex:none}
 .search-box input{flex:1;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:13px;padding:11px 2px}
@@ -27,7 +27,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .clear-btn.show{display:grid}
 .chips{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:7px 13px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-border);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.chip{flex:none;padding:7px 13px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-border);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .chip.active{background:rgba(56,189,248,0.22);border-color:var(--blue);color:#fff}
 .info-bar{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);flex:none;padding:0 4px;gap:6px}
 .info-bar b{color:#fff}
@@ -43,9 +43,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .badge.h24{background:rgba(56,189,248,0.2);color:#7dd3fc;border:1px solid rgba(56,189,248,0.5)}
 .meta{font-size:12px;color:#c8dceb;line-height:1.55;display:flex;gap:6px;align-items:flex-start}
 .meta span{flex:none;opacity:.85}
-.meta.hours-line{color:#93c5fd;font-size:11.5px}
 .actions{display:flex;gap:7px;margin-top:2px}
-.act{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.06);color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;touch-action:manipulation}
+.act{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.06);color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 .act.call{background:linear-gradient(135deg,#22c55e,#15803d);border:0;color:#03150c}
 .act.map{background:linear-gradient(135deg,#38bdf8,#0284c7);border:0;color:#031322}
 .empty{text-align:center;padding:28px 16px;color:var(--muted);background:var(--glass);border:1px dashed var(--glass-border);border-radius:18px;font-size:13px;line-height:1.8}
@@ -69,13 +68,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 <div class="app">
 <div class="topbar">
 <div class="brand"><div class="brand-icon">🏥</div><div><h1>صيدليات الدار البيضاء</h1><p>المفتوحة الآن · جميع الصيدليات · هواتف وعناوين</p></div></div>
-<button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات">⚙️</button>
+<button class="icon-btn" id="settingsBtn" type="button">⚙️</button>
 </div>
 <div class="segmented">
 <button class="seg-btn active" data-mode="open" type="button">🔓 المفتوحة الآن</button>
 <button class="seg-btn" data-mode="all" type="button">📋 جميع الصيدليات</button>
 </div>
-<div class="search-box"><span>🔍</span><input id="searchInput" type="search" placeholder="ابحث باسم الصيدلية أو الحي…"><button class="clear-btn" id="clearSearchBtn" type="button" aria-label="مسح البحث">✕</button></div>
+<div class="search-box"><span>🔍</span><input id="searchInput" type="search" placeholder="ابحث باسم الصيدلية أو الحي…"><button class="clear-btn" id="clearSearchBtn" type="button">✕</button></div>
 <div class="chips" id="districtChips"></div>
 <div class="info-bar"><span id="countText">جارٍ التحميل…</span><button id="refreshBtn" style="background:none;border:0;color:var(--blue);font-weight:800;font-size:11px;cursor:pointer" type="button">🔄 تحديث</button></div>
 <div id="noticeBar" class="notice-bar"></div>
@@ -84,7 +83,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 </div>
 <div class="modal" id="settingsModal"><div class="modal-box">
 <h3>⚙️ إعدادات التطبيق</h3>
-<div class="field"><label for="importFile">استيراد قائمة صيدليات (JSON أو CSV):</label><input id="importFile" type="file" accept=".json,.csv,.txt"></div>
+<div class="field"><label for="importFile">استيراد قائمة صيدليات (JSON):</label><input id="importFile" type="file" accept=".json"></div>
 <button class="modal-btn" id="refreshNowBtn" type="button">🔄 تحديث بيانات الصيدليات</button>
 <button class="modal-btn danger" id="clearDataBtn" type="button">🗑 مسح البيانات المحفوظة</button>
 <button class="modal-btn secondary" id="closeSettingsBtn" type="button">إغلاق</button>
@@ -95,47 +94,47 @@ const DATA_URL='pharmacies.json';
 const CASABLANCA={lat:33.5731,lng:-7.5898};
 const CACHE_KEY='casa_pharmacies_cache_v3';
 const $=id=>document.getElementById(id);
-
 const DISTRICTS=[
-{name:'كل الدار البيضاء',lat:null,lng:null,r:0},
-{name:'المعاريف',lat:33.585,lng:-7.632,r:2},
-{name:'سيدي بليوط',lat:33.595,lng:-7.615,r:1.8},
-{name:'أنفا',lat:33.590,lng:-7.660,r:2.5},
-{name:'الحي المحمدي',lat:33.595,lng:-7.545,r:2},
-{name:'عين السبع',lat:33.605,lng:-7.535,r:2.5},
-{name:'الصخور السوداء',lat:33.605,lng:-7.575,r:1.5},
-{name:'البرنوصي',lat:33.615,lng:-7.495,r:3},
-{name:'سيدي مومن',lat:33.585,lng:-7.515,r:2.5},
-{name:'مولاي رشيد',lat:33.565,lng:-7.545,r:2.5},
-{name:'عين الشق',lat:33.530,lng:-7.590,r:3},
-{name:'سباتة',lat:33.555,lng:-7.565,r:2},
-{name:'بن مسيك',lat:33.560,lng:-7.530,r:2},
-{name:'درب السلطان',lat:33.575,lng:-7.585,r:1.8},
-{name:'درب غلف',lat:33.575,lng:-7.620,r:1.5},
-{name:'بوركون',lat:33.595,lng:-7.640,r:1.5},
-{name:'غوتيي',lat:33.590,lng:-7.625,r:1.2},
-{name:'راسين',lat:33.585,lng:-7.640,r:1.2},
-{name:'عين الذئاب',lat:33.595,lng:-7.690,r:2},
-{name:'سيدي معروف',lat:33.530,lng:-7.640,r:2.5},
-{name:'ليساسفة',lat:33.545,lng:-7.665,r:2},
-{name:'سيدي عثمان',lat:33.565,lng:-7.525,r:2},
-{name:'بوسكورة',lat:33.450,lng:-7.650,r:5},
-{name:'دار بوعزة',lat:33.520,lng:-7.820,r:5},
-{name:'النواصر',lat:33.370,lng:-7.580,r:6},
-{name:'مديونة',lat:33.450,lng:-7.510,r:5},
-{name:'تيت مليل',lat:33.550,lng:-7.460,r:4},
-{name:'المحمدية',lat:33.686,lng:-7.383,r:5},
-{name:'عين حرودة',lat:33.630,lng:-7.430,r:4}
+{name:'كل الدار البيضاء',lat:null,lng:null},
+{name:'المعاريف',lat:33.585,lng:-7.632},
+{name:'سيدي بليوط',lat:33.595,lng:-7.615},
+{name:'أنفا',lat:33.590,lng:-7.660},
+{name:'الحي المحمدي',lat:33.595,lng:-7.545},
+{name:'عين السبع',lat:33.605,lng:-7.535},
+{name:'الصخور السوداء',lat:33.605,lng:-7.575},
+{name:'البرنوصي',lat:33.615,lng:-7.495},
+{name:'سيدي مومن',lat:33.585,lng:-7.515},
+{name:'مولاي رشيد',lat:33.565,lng:-7.545},
+{name:'عين الشق',lat:33.530,lng:-7.590},
+{name:'سباتة',lat:33.555,lng:-7.565},
+{name:'بن مسيك',lat:33.560,lng:-7.530},
+{name:'درب السلطان',lat:33.575,lng:-7.585},
+{name:'درب غلف',lat:33.575,lng:-7.620},
+{name:'بوركون',lat:33.595,lng:-7.640},
+{name:'غوتيي',lat:33.590,lng:-7.625},
+{name:'راسين',lat:33.585,lng:-7.640},
+{name:'عين الذئاب',lat:33.595,lng:-7.690},
+{name:'سيدي معروف',lat:33.530,lng:-7.640},
+{name:'ليساسفة',lat:33.545,lng:-7.665},
+{name:'سيدي عثمان',lat:33.565,lng:-7.525},
+{name:'بوسكورة',lat:33.450,lng:-7.650},
+{name:'دار بوعزة',lat:33.520,lng:-7.820},
+{name:'النواصر',lat:33.370,lng:-7.580},
+{name:'مديونة',lat:33.450,lng:-7.510},
+{name:'تيت مليل',lat:33.550,lng:-7.460},
+{name:'المحمدية',lat:33.686,lng:-7.383},
+{name:'عين حرودة',lat:33.630,lng:-7.430}
 ];
-
-const SEED_PLACES=[
-{id:'seed-1',name:'Pharmacie & Parapharmacie Emeraude',address:'Boulevard El Qods، قرب السالمية 1، الدار البيضاء',phone:'',lat:33.5862,lng:-7.5683,is24h:true,hours:'24 ساعة',source:'seed'}
-];
+const SEED_PLACES=[{id:'seed-1',name:'Pharmacie & Parapharmacie Emeraude',address:'Boulevard El Qods، الدار البيضاء',phone:'',lat:33.5862,lng:-7.5683,is24h:true,hours:'24 ساعة',source:'seed'}];
 let mode='open',query='',district=DISTRICTS[0],placesMap=new Map(),sourceLabel='جارٍ التحميل',loading=false;
 const normName=s=>String(s||'').toLowerCase().replace(/pharmacie|صيدلية|para|parapharmacie/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const AR_DIGITS={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 function cleanPhone(p){return String(p||'').replace(/[٠-٩]/g,d=>AR_DIGITS[d]||d).replace(/[^+\d]/g,'');}
 function calcDistanceKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function nearestDistrict(p){
+let best=null,bestDist=Infinity;
+for(const d of DISTRICTS){if(!d.lat)continue;const dist=calcDistanceKm(d.lat,d.lng,p.lat,p.lng);if(dist<bestDist){bestDist=dist;best=d;}}
+return best;}
 function getCasablancaNow(){try{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const get=t=>parts.find(x=>x.type===t)?.value||'';const map={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};return{wd:map[get('weekday')]??0,minutes:(parseInt(get('hour'),10)||0)*60+(parseInt(get('minute'),10)||0)};}catch(e){const d=new Date();return{wd:d.getDay(),minutes:d.getHours()*60+d.getMinutes()};}}
 function isTypicalOpen(now){if(now.wd===0)return false;return now.minutes>=8*60+30&&now.minutes<=20*60;}
 function evalHoursString(hours,now){const h=String(hours||'').trim().toLowerCase();if(!h)return null;if(/24\s*\/\s*7|24h|24\s*ساعة|24 ساعة|24\/24/.test(h))return true;const ranges=[...h.matchAll(/(\d{1,2})[:h]?(\d{0,2})\s*[-–]\s*(\d{1,2})[:h]?(\d{0,2})/g)];if(!ranges.length)return null;for(const m of ranges){const start=parseInt(m[1],10)*60+parseInt(m[2]||'0',10);const end=parseInt(m[3],10)*60+parseInt(m[4]||'0',10);if(end<start){if(now.minutes>=start||now.minutes<=end)return true;}else{if(now.minutes>=start&&now.minutes<=end)return true;}}return false;}
@@ -145,16 +144,16 @@ function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function addPlace(p,mergeNearby=false){
 if(!p||!p.lat||!p.lng)return false;
 if(p.id&&placesMap.has(p.id)){const ex=placesMap.get(p.id);if(!ex.phone&&p.phone)ex.phone=p.phone;if(!ex.hours&&p.hours)ex.hours=p.hours;if(p.is24h)ex.is24h=true;return false;}
-if(mergeNearby){const np=normName(p.name);for(const ex of placesMap.values()){if(Math.abs(ex.lat-p.lat)<0.00055&&Math.abs(ex.lng-p.lng)<0.00055){if(!np||normName(ex.name).includes(np)||np.includes(normName(ex.name))||Math.abs(ex.lat-p.lat)<0.0002){if(!ex.phone&&p.phone)ex.phone=p.phone;if(p.hours)ex.hours=p.hours;if(p.is24h)ex.is24h=true;if(p.googleMapsUri)ex.googleMapsUri=p.googleMapsUri;return false;}}}}
-const key=p.id||(`${normName(p.name)}|${p.lat.toFixed(4)}|${p.lng.toFixed(4)}`);p.id=key;p.dist=calcDistanceKm(CASABLANCA.lat,CASABLANCA.lng,p.lat,p.lng);placesMap.set(key,p);return true;}
-function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({places:Array.from(placesMap.values()),ts:Date.now()}));}catch(e){}}
+if(mergeNearby){const np=normName(p.name);for(const ex of placesMap.values()){if(Math.abs(ex.lat-p.lat)<0.00055&&Math.abs(ex.lng-p.lng)<0.00055){if(!np||normName(ex.name).includes(np)||np.includes(normName(ex.name))||Math.abs(ex.lat-p.lat)<0.0002){if(!ex.phone&&p.phone)ex.phone=p.phone;if(p.hours)ex.hours=p.hours;if(p.is24h)ex.is24h=true;return false;}}}}
+const key=p.id||(`${normName(p.name)}|${p.lat.toFixed(4)}|${p.lng.toFixed(4)}`);p.id=key;p.dist=calcDistanceKm(CASABLANCA.lat,CASABLANCA.lng,p.lat,p.lng);p.district=nearestDistrict(p);placesMap.set(key,p);return true;}
+function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({places:Array.from(placesMap.values()).map(({district,...rest})=>rest),ts:Date.now()}));}catch(e){}}
 function loadCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(c&&Array.isArray(c.places)&&c.places.length){c.places.forEach(p=>addPlace(p));return true;}}catch(e){}return false;}
 async function fetchAll(){
 if(loading)return;loading=true;placesMap.clear();sourceLabel='جارٍ قراءة قائمة الصيدليات…';render();
 try{
 const res=await fetchWithTimeout(DATA_URL,{},20000);if(!res.ok)throw new Error('HTTP '+res.status);
 const data=await res.json();const arr=Array.isArray(data.results)?data.results:[];
-arr.forEach(p=>{addPlace({name:p.name,address:p.address||'',phone:p.phone||'',lat:Number(p.lat),lng:Number(p.lng),is24h:!!p.is24h,hours:p.hours||'',source:p.source||'file',googleMapsUri:p.googleMapsUri},true);});
+arr.forEach(p=>{addPlace({name:p.name,address:p.address||'',phone:p.phone||'',lat:Number(p.lat),lng:Number(p.lng),is24h:!!p.is24h,hours:p.hours||'',source:p.source||'file'},true);});
 if(!placesMap.size)throw new Error('القائمة فارغة');
 saveCache();sourceLabel=`قائمة محلية (${placesMap.size} صيدلية)`;
 }catch(e){SEED_PLACES.forEach(p=>addPlace(p));sourceLabel=`قائمة احتياطية (${placesMap.size})`;showToast('تعذر قراءة pharmacies.json: '+(e.message||'خطأ'),4000);}
@@ -165,27 +164,27 @@ const all=Array.from(placesMap.values());const allEnriched=all.map(p=>({p,st:get
 let filtered=allEnriched.filter(({p,st})=>{
 const openOk=mode==='open'?st.open:true;
 const qOk=!q||(p.name+' '+p.address).toLowerCase().includes(q);
-const dOk=!district.lat||calcDistanceKm(district.lat,district.lng,p.lat,p.lng)<=district.r;
+const dOk=!district.lat||p.district===district;
 return openOk&&qOk&&dOk;});
 filtered.sort((a,b)=>{
 const score=st=>st.code==='h24'?3:(st.open?2:0);const d=score(b.st)-score(a.st);if(d!==0)return d;
 if(district.lat)return calcDistanceKm(district.lat,district.lng,a.p.lat,a.p.lng)-calcDistanceKm(district.lat,district.lng,b.p.lat,b.p.lng);
 return(a.p.dist||99)-(b.p.dist||99);});
 const totalOpen=allEnriched.filter(x=>x.st.open).length;
-$('countText').innerHTML=`المعروض: <b>${filtered.length}</b> / ${filtered.length} (من أصل ${all.length}) · المفتوحة: <b>${totalOpen}</b> · ${district.name} · ${sourceLabel}`;
-if(mode==='open'&&filtered.length===0){noticeEl.classList.add('show');noticeEl.innerHTML=`لا توجد صيدليات مفتوحة حالياً في <b>${district.name}</b>.<br>اضغط <b>«📋 جميع الصيدليات»</b> أو اتصل بـ <b>2233</b>.`;listEl.innerHTML=`<div class="empty">لا توجد صيدليات مفتوحة الآن هنا.<br>حوّل إلى «📋 جميع الصيدليات» أو اتصل بـ 2233.</div>`;return;}else noticeEl.classList.remove('show');
-if(!filtered.length){listEl.innerHTML=loading?`<div class="empty"><div class="spinner"></div>جارٍ جلب الصيدليات…</div>`:`<div class="empty">لا توجد نتائج مطابقة.<br>جرّب مسح البحث أو اختيار حي آخر.</div>`;return;}
+$('countText').innerHTML=`المعروض: <b>${filtered.length}</b> (من أصل ${all.length}) · المفتوحة: <b>${totalOpen}</b> · ${district.name} · ${sourceLabel}`;
+if(mode==='open'&&filtered.length===0){noticeEl.classList.add('show');noticeEl.innerHTML=`لا توجد صيدليات مفتوحة حالياً في <b>${district.name}</b>.<br>اضغط <b>«📋 جميع الصيدليات»</b> أو اتصل بـ <b>2233</b>.`;listEl.innerHTML=`<div class="empty">لا توجد صيدليات مفتوحة الآن هنا.</div>`;return;}else noticeEl.classList.remove('show');
+if(!filtered.length){listEl.innerHTML=loading?`<div class="empty"><div class="spinner"></div>جارٍ جلب الصيدليات…</div>`:`<div class="empty">لا توجد نتائج مطابقة.</div>`;return;}
 listEl.innerHTML=filtered.map(({p,st})=>{
 const badgeClass=st.code==='h24'?'h24':(st.open?'open':'closed');const phoneClean=cleanPhone(p.phone);
 const distKm=district.lat?calcDistanceKm(district.lat,district.lng,p.lat,p.lng):p.dist;
 const distTxt=distKm?`${distKm.toFixed(1)} كم`:'';
-const mapsUrl=p.googleMapsUri||`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+const mapsUrl=`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
 const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
-const hoursLine=p.hours||'';const hoursColor=st.open?'#93c5fd':'#fbbf24';
+const hoursLine=p.hours||'';
 return `<article class="card"><div class="card-top"><h2 class="card-name">${escapeHtml(p.name)}</h2><span class="badge ${badgeClass}">${st.label}</span></div>
 <div class="meta"><span>📍</span><div>${escapeHtml(p.address||'الدار البيضاء')} ${distTxt?`· <b>${distTxt}</b>`:''}</div></div>
 <div class="meta"><span>📞</span><div dir="ltr">${p.phone?escapeHtml(p.phone):'الهاتف غير متوفر (يمكن الاتصال بـ 2233)'}</div></div>
-${hoursLine?`<div class="meta hours-line" style="color:${hoursColor}"><span>🕒</span><div dir="ltr">${escapeHtml(hoursLine)}</div></div>`:(st.estimated?`<div class="meta hours-line" style="color:#fbbf24"><span>⏱️</span><div>التوقيت تقديري (الاثنين–السبت 8:30–20:00)</div></div>`:'')}
+${hoursLine?`<div class="meta"><span>🕒</span><div dir="ltr">${escapeHtml(hoursLine)}</div></div>`:(st.estimated?`<div class="meta"><span>⏱️</span><div>التوقيت تقديري (الاثنين–السبت 8:30–20:00)</div></div>`:'')}
 <div class="actions">${phoneClean?`<a class="act call" href="tel:${phoneClean}">📞 اتصال</a>`:`<a class="act call" href="tel:2233">📞 2233</a>`}<a class="act map" href="${dirUrl}" target="_blank" rel="noopener">🗺️ الاتجاهات</a><a class="act" href="${mapsUrl}" target="_blank" rel="noopener">🌐 خرائط</a></div></article>`;}).join('');}
 const chipsEl=$('districtChips');
 DISTRICTS.forEach((d,i)=>{
