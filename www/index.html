@@ -31,6 +31,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .chip.active{background:rgba(56,189,248,0.22);border-color:var(--blue);color:#fff}
 .info-bar{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);flex:none;padding:0 4px;gap:6px}
 .info-bar b{color:#fff}
+.info-actions{display:flex;gap:6px;flex:none}
+.small-btn{background:rgba(56,189,248,0.16);border:1px solid var(--blue);color:#fff;font-weight:800;font-size:11px;cursor:pointer;padding:6px 10px;border-radius:14px;white-space:nowrap}
+.small-btn.active{background:linear-gradient(135deg,#22c55e,#15803d);border-color:transparent;color:#03150c}
 .notice-bar{flex:none;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fde68a;border-radius:12px;padding:9px 12px;font-size:11.5px;line-height:1.6;display:none}
 .notice-bar.show{display:block}
 .list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
@@ -76,7 +79,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 </div>
 <div class="search-box"><span>🔍</span><input id="searchInput" type="search" placeholder="ابحث باسم الصيدلية أو الحي…"><button class="clear-btn" id="clearSearchBtn" type="button">✕</button></div>
 <div class="chips" id="districtChips"></div>
-<div class="info-bar"><span id="countText">جارٍ التحميل…</span><button id="refreshBtn" style="background:none;border:0;color:var(--blue);font-weight:800;font-size:11px;cursor:pointer" type="button">🔄 تحديث</button></div>
+<div class="info-bar">
+<span id="countText">جارٍ التحميل…</span>
+<span class="info-actions">
+<button id="nearestBtn" class="small-btn" type="button">📍 الأقرب إليّ</button>
+<button id="refreshBtn" class="small-btn" type="button">🔄</button>
+</span>
+</div>
 <div id="noticeBar" class="notice-bar"></div>
 <div class="list" id="list"><div class="empty"><div class="spinner"></div>جارٍ تحضير قائمة الصيدليات…</div></div>
 <div class="emergency-bar"><span>الحراسة الرسمية (SNI): اتصل مباشرة لمعرفة صيدلية الحراسة</span><a href="tel:2233">📞 2233</a></div>
@@ -126,11 +135,14 @@ const DISTRICTS=[
 {name:'عين حرودة',lat:33.630,lng:-7.430}
 ];
 const SEED_PLACES=[{id:'seed-1',name:'Pharmacie & Parapharmacie Emeraude',address:'Boulevard El Qods، الدار البيضاء',phone:'',lat:33.5862,lng:-7.5683,is24h:true,hours:'24 ساعة',source:'seed'}];
-let mode='open',query='',district=DISTRICTS[0],placesMap=new Map(),sourceLabel='جارٍ التحميل',loading=false;
+let mode='open',query='',district=DISTRICTS[0],placesMap=new Map(),sourceLabel='جارٍ التحميل',loading=false,userLoc=null;
 const normName=s=>String(s||'').toLowerCase().replace(/pharmacie|صيدلية|para|parapharmacie/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const AR_DIGITS={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 function cleanPhone(p){return String(p||'').replace(/[٠-٩]/g,d=>AR_DIGITS[d]||d).replace(/[^+\d]/g,'');}
 function calcDistanceKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function formatDist(km){
+if(km<1)return Math.round(km*1000)+' م';
+return km.toFixed(1)+' كم';}
 function nearestDistrict(p){
 let best=null,bestDist=Infinity;
 for(const d of DISTRICTS){if(!d.lat)continue;const dist=calcDistanceKm(d.lat,d.lng,p.lat,p.lng);if(dist<bestDist){bestDist=dist;best=d;}}
@@ -167,17 +179,18 @@ const qOk=!q||(p.name+' '+p.address).toLowerCase().includes(q);
 const dOk=!district.lat||p.district===district;
 return openOk&&qOk&&dOk;});
 filtered.sort((a,b)=>{
+if(userLoc)return calcDistanceKm(userLoc.lat,userLoc.lng,a.p.lat,a.p.lng)-calcDistanceKm(userLoc.lat,userLoc.lng,b.p.lat,b.p.lng);
 const score=st=>st.code==='h24'?3:(st.open?2:0);const d=score(b.st)-score(a.st);if(d!==0)return d;
 if(district.lat)return calcDistanceKm(district.lat,district.lng,a.p.lat,a.p.lng)-calcDistanceKm(district.lat,district.lng,b.p.lat,b.p.lng);
 return(a.p.dist||99)-(b.p.dist||99);});
 const totalOpen=allEnriched.filter(x=>x.st.open).length;
-$('countText').innerHTML=`المعروض: <b>${filtered.length}</b> (من أصل ${all.length}) · المفتوحة: <b>${totalOpen}</b> · ${district.name} · ${sourceLabel}`;
-if(mode==='open'&&filtered.length===0){noticeEl.classList.add('show');noticeEl.innerHTML=`لا توجد صيدليات مفتوحة حالياً في <b>${district.name}</b>.<br>اضغط <b>«📋 جميع الصيدليات»</b> أو اتصل بـ <b>2233</b>.`;listEl.innerHTML=`<div class="empty">لا توجد صيدليات مفتوحة الآن هنا.</div>`;return;}else noticeEl.classList.remove('show');
+$('countText').innerHTML=`المعروض: <b>${filtered.length}</b> (من أصل ${all.length}) · المفتوحة: <b>${totalOpen}</b> · ${userLoc?'الأقرب إليك':district.name}`;
+if(mode==='open'&&filtered.length===0){noticeEl.classList.add('show');noticeEl.innerHTML=`لا توجد صيدليات مفتوحة حالياً هنا.<br>اضغط <b>«📋 جميع الصيدليات»</b> أو اتصل بـ <b>2233</b>.`;listEl.innerHTML=`<div class="empty">لا توجد صيدليات مفتوحة الآن هنا.</div>`;return;}else noticeEl.classList.remove('show');
 if(!filtered.length){listEl.innerHTML=loading?`<div class="empty"><div class="spinner"></div>جارٍ جلب الصيدليات…</div>`:`<div class="empty">لا توجد نتائج مطابقة.</div>`;return;}
 listEl.innerHTML=filtered.map(({p,st})=>{
 const badgeClass=st.code==='h24'?'h24':(st.open?'open':'closed');const phoneClean=cleanPhone(p.phone);
-const distKm=district.lat?calcDistanceKm(district.lat,district.lng,p.lat,p.lng):p.dist;
-const distTxt=distKm?`${distKm.toFixed(1)} كم`:'';
+const distKm=userLoc?calcDistanceKm(userLoc.lat,userLoc.lng,p.lat,p.lng):(district.lat?calcDistanceKm(district.lat,district.lng,p.lat,p.lng):p.dist);
+const distTxt=distKm?formatDist(distKm):'';
 const mapsUrl=`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
 const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 const hoursLine=p.hours||'';
@@ -190,8 +203,28 @@ const chipsEl=$('districtChips');
 DISTRICTS.forEach((d,i)=>{
 const b=document.createElement('button');
 b.className='chip'+(i===0?' active':'');b.type='button';b.textContent=d.name;
-b.onclick=()=>{district=d;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render();};
+b.onclick=()=>{district=d;userLoc=null;$('nearestBtn').classList.remove('active');document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render();};
 chipsEl.appendChild(b);});
+$('nearestBtn').onclick=()=>{
+if(userLoc){userLoc=null;$('nearestBtn').classList.remove('active');render();return;}
+if(!navigator.geolocation){showToast('الموقع غير متوفر في هذا الجهاز');return;}
+$('nearestBtn').textContent='📍 جارٍ التحديد…';
+navigator.geolocation.getCurrentPosition(
+pos=>{
+userLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};
+district=DISTRICTS[0];
+document.querySelectorAll('.chip').forEach((x,i)=>x.classList.toggle('active',i===0));
+$('nearestBtn').textContent='📍 الأقرب إليّ';
+$('nearestBtn').classList.add('active');
+render();
+showToast('تم الترتيب حسب الأقرب إليك');
+},
+err=>{
+$('nearestBtn').textContent='📍 الأقرب إليّ';
+showToast(err.code===1?'تم رفض إذن الموقع':'تعذر تحديد الموقع',4000);
+},
+{enableHighAccuracy:true,timeout:15000,maximumAge:60000}
+);};
 document.querySelectorAll('.seg-btn').forEach(btn=>{btn.onclick=()=>{mode=btn.dataset.mode;document.querySelectorAll('.seg-btn').forEach(x=>x.classList.toggle('active',x===btn));render();};});
 function setQuery(v){query=v;$('searchInput').value=v;$('clearSearchBtn').classList.toggle('show',!!v);render();}
 $('searchInput').addEventListener('input',e=>setQuery(e.target.value));
