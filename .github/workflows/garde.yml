@@ -1,0 +1,27 @@
+name: Update Garde
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  garde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch garde list
+        run: node scripts/fetch-garde.mjs
+      - name: Commit garde.json
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add garde.json
+          git diff --cached --quiet || git commit -m "Update garde list"
+          git push
