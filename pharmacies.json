@@ -1,5 +1,5 @@
 {
-  "count": 1190,
+  "count": 1195,
   "results": [
     {
       "name": "Grande Pharmacie Normale",
@@ -11914,6 +11914,61 @@
       "phone": "",
       "lat": 33.5749186,
       "lng": -7.5907414,
+      "hours": "",
+      "is24h": false,
+      "source": "comment.ma"
+    },
+    {
+      "id": "comment-cosmos",
+      "name": "Pharmacie cosmos",
+      "address": "Hay El Falah, rue 1 n° 86 Sidi Othmane Moulay Rachid Casablanca",
+      "phone": "",
+      "lat": 33.5599758,
+      "lng": -7.550001,
+      "hours": "",
+      "is24h": false,
+      "source": "comment.ma"
+    },
+    {
+      "id": "comment-esseha",
+      "name": "Pharmacie esseha",
+      "address": "Hay Salama I, rue 108 Sidi Othmane Moulay Rachid Casablanca",
+      "phone": "",
+      "lat": 33.5605055,
+      "lng": -7.5581006,
+      "hours": "",
+      "is24h": false,
+      "source": "comment.ma"
+    },
+    {
+      "id": "comment-jawad",
+      "name": "Pharmacie jawad",
+      "address": "Hay Moulay Rachid II - ex Bournazel, rue 5, n°60 Sidi Othmane Moulay Rachid Casablanca",
+      "phone": "",
+      "lat": 33.5712168,
+      "lng": -7.5594241,
+      "hours": "",
+      "is24h": false,
+      "source": "comment.ma"
+    },
+    {
+      "id": "comment-lamrissi",
+      "name": "Pharmacie lamrissi",
+      "address": "45, avenue Khalifa Ben Ismaïl, grp 3, hay Moulay Rachid Sidi Othmane Moulay Rachid Casablanca",
+      "phone": "",
+      "lat": 33.5627486,
+      "lng": -7.5397673,
+      "hours": "",
+      "is24h": false,
+      "source": "comment.ma"
+    },
+    {
+      "id": "comment-mokhtarsoussi",
+      "name": "Pharmacie mokhtar soussi",
+      "address": "Hay Mabrouka, rue 16 n°64 Sidi Othmane Moulay Rachid Casablanca",
+      "phone": "",
+      "lat": 33.5646333,
+      "lng": -7.5658307,
       "hours": "",
       "is24h": false,
       "source": "comment.ma"
