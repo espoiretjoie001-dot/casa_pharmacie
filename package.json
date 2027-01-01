@@ -3,7 +3,8 @@
   "private": true,
   "dependencies": {
     "@capacitor/core": "^6.1.2",
-    "@capacitor/android": "^6.1.2"
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/geolocation": "^6.0.0"
   },
   "devDependencies": {
     "wrangler": "^3.90.0",
