@@ -140,13 +140,8 @@ const normName=s=>String(s||'').toLowerCase().replace(/pharmacie|صيدلية|pa
 const AR_DIGITS={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 function cleanPhone(p){return String(p||'').replace(/[٠-٩]/g,d=>AR_DIGITS[d]||d).replace(/[^+\d]/g,'');}
 function calcDistanceKm(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-function formatDist(km){
-if(km<1)return Math.round(km*1000)+' م';
-return km.toFixed(1)+' كم';}
-function nearestDistrict(p){
-let best=null,bestDist=Infinity;
-for(const d of DISTRICTS){if(!d.lat)continue;const dist=calcDistanceKm(d.lat,d.lng,p.lat,p.lng);if(dist<bestDist){bestDist=dist;best=d;}}
-return best;}
+function formatDist(km){if(km<1)return Math.round(km*1000)+' م';return km.toFixed(1)+' كم';}
+function nearestDistrict(p){let best=null,bestDist=Infinity;for(const d of DISTRICTS){if(!d.lat)continue;const dist=calcDistanceKm(d.lat,d.lng,p.lat,p.lng);if(dist<bestDist){bestDist=dist;best=d;}}return best;}
 function getCasablancaNow(){try{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const get=t=>parts.find(x=>x.type===t)?.value||'';const map={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};return{wd:map[get('weekday')]??0,minutes:(parseInt(get('hour'),10)||0)*60+(parseInt(get('minute'),10)||0)};}catch(e){const d=new Date();return{wd:d.getDay(),minutes:d.getHours()*60+d.getMinutes()};}}
 function isTypicalOpen(now){if(now.wd===0)return false;return now.minutes>=8*60+30&&now.minutes<=20*60;}
 function evalHoursString(hours,now){const h=String(hours||'').trim().toLowerCase();if(!h)return null;if(/24\s*\/\s*7|24h|24\s*ساعة|24 ساعة|24\/24/.test(h))return true;const ranges=[...h.matchAll(/(\d{1,2})[:h]?(\d{0,2})\s*[-–]\s*(\d{1,2})[:h]?(\d{0,2})/g)];if(!ranges.length)return null;for(const m of ranges){const start=parseInt(m[1],10)*60+parseInt(m[2]||'0',10);const end=parseInt(m[3],10)*60+parseInt(m[4]||'0',10);if(end<start){if(now.minutes>=start||now.minutes<=end)return true;}else{if(now.minutes>=start&&now.minutes<=end)return true;}}return false;}
@@ -205,26 +200,34 @@ const b=document.createElement('button');
 b.className='chip'+(i===0?' active':'');b.type='button';b.textContent=d.name;
 b.onclick=()=>{district=d;userLoc=null;$('nearestBtn').classList.remove('active');document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render();};
 chipsEl.appendChild(b);});
-$('nearestBtn').onclick=()=>{
+$('nearestBtn').onclick=async()=>{
 if(userLoc){userLoc=null;$('nearestBtn').classList.remove('active');render();return;}
-if(!navigator.geolocation){showToast('الموقع غير متوفر في هذا الجهاز');return;}
 $('nearestBtn').textContent='📍 جارٍ التحديد…';
-navigator.geolocation.getCurrentPosition(
-pos=>{
-userLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};
+try{
+let lat,lng;
+if(window.Capacitor&&Capacitor.nativePromise){
+const perm=await Capacitor.nativePromise('Geolocation','requestPermissions',{});
+if(perm.location!=='granted'&&perm.coarseLocation!=='granted')throw new Error('تم رفض إذن الموقع');
+const pos=await Capacitor.nativePromise('Geolocation','getCurrentPosition',{enableHighAccuracy:true,timeout:15000});
+lat=pos.coords.latitude;lng=pos.coords.longitude;
+}else{
+const pos=await new Promise((resolve,reject)=>{
+if(!navigator.geolocation)reject(new Error('الموقع غير متوفر'));
+else navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+});
+lat=pos.coords.latitude;lng=pos.coords.longitude;
+}
+userLoc={lat,lng};
 district=DISTRICTS[0];
 document.querySelectorAll('.chip').forEach((x,i)=>x.classList.toggle('active',i===0));
 $('nearestBtn').textContent='📍 الأقرب إليّ';
 $('nearestBtn').classList.add('active');
 render();
 showToast('تم الترتيب حسب الأقرب إليك');
-},
-err=>{
+}catch(e){
 $('nearestBtn').textContent='📍 الأقرب إليّ';
-showToast(err.code===1?'تم رفض إذن الموقع':'تعذر تحديد الموقع',4000);
-},
-{enableHighAccuracy:true,timeout:15000,maximumAge:60000}
-);};
+showToast('تعذر تحديد الموقع: '+(e.message||e),4000);
+}};
 document.querySelectorAll('.seg-btn').forEach(btn=>{btn.onclick=()=>{mode=btn.dataset.mode;document.querySelectorAll('.seg-btn').forEach(x=>x.classList.toggle('active',x===btn));render();};});
 function setQuery(v){query=v;$('searchInput').value=v;$('clearSearchBtn').classList.toggle('show',!!v);render();}
 $('searchInput').addEventListener('input',e=>setQuery(e.target.value));
