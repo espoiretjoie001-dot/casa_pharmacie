@@ -30,6 +30,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          cp pharmacies.json www/pharmacies.json
 
       - name: Add Android platform
         run: npx cap add android
