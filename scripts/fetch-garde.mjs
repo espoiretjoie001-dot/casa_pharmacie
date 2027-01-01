@@ -23,12 +23,26 @@ function add(g) {
     ex.phone ||= g.phone || '';
     ex.lat ??= g.lat ?? null;
     ex.lng ??= g.lng ?? null;
-  } else found.set(key, { address: '', phone: '', lat: null, lng: null, ...g });
+    ex.gardeUntil ||= g.gardeUntil || '';
+  } else found.set(key, { address: '', phone: '', lat: null, lng: null, gardeUntil: '', ...g });
+}
+
+function extractUntil(line) {
+  const t = line.trim();
+  if (/24\s*\/\s*24|24\s*ساعة|24h/i.test(t)) return '24/24';
+  const m = t.match(/(?:حتى|إلى غاية|jusqu.à|until)[^\d]*(\d{1,2})[:h](\d{2})/i);
+  if (m) {
+    const time = m[1].padStart(2, '0') + ':' + m[2];
+    if (time === '09:00') return 'حتى 09:00 غداً';
+    if (time === '00:00') return 'حتى منتصف الليل';
+    return 'حتى ' + time;
+  }
+  if (/منتصف الليل|minuit|midnight/i.test(t)) return 'حتى منتصف الليل';
+  return '';
 }
 
 function parseHtml(html) {
   const before = found.size;
-  // JSON-LD
   function walk(o) {
     if (!o || typeof o !== 'object') return;
     if (Array.isArray(o)) { o.forEach(walk); return; }
@@ -36,26 +50,30 @@ function parseHtml(html) {
       const addr = typeof o.address === 'string' ? o.address
         : [o.address?.streetAddress, o.address?.addressLocality].filter(Boolean).join(', ');
       add({ name: o.name, address: addr || '', phone: o.telephone || '',
-        lat: Number(o.geo?.latitude) || null, lng: Number(o.geo?.longitude) || null });
+        lat: Number(o.geo?.latitude) || null, lng: Number(o.geo?.longitude) || null,
+        gardeUntil: extractUntil(JSON.stringify(o.openingHours || '')) });
     }
     Object.values(o).forEach(walk);
   }
   for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
     try { walk(JSON.parse(m[1])); } catch {}
   }
-  // Embedded JSON in scripts (Next.js etc.)
   for (const m of html.matchAll(/"name"\s*:\s*"((?:Pharmacie|صيدلية)[^"]{2,60})"/gi)) {
     add({ name: m[1].replace(/\\u[\dA-Fa-f]{4}/g, c => String.fromCharCode(parseInt(c.slice(2), 16))) });
   }
-  // Headings / links text
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, '\n')
     .replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'");
-  for (const line of text.split('\n')) {
-    const t = line.trim();
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  let current = null;
+  for (const t of lines) {
     if (/^(Pharmacie|صيدلية)\s+\S/.test(t) && t.length < 60 && !/garde|حراسة|الدار البيضاء$/.test(t)) {
+      current = t;
       add({ name: t });
+    } else if (current) {
+      const until = extractUntil(t);
+      if (until) add({ name: current, gardeUntil: until });
     }
   }
   return found.size - before;
@@ -71,7 +89,6 @@ for (const url of URLS) {
 }
 if (!found.size) { console.error('Nothing found'); process.exit(1); }
 
-// Match with pharmacies.json
 const local = JSON.parse(fs.readFileSync('pharmacies.json', 'utf8')).results || [];
 const byNorm = new Map(local.map(p => [norm(p.name), p]));
 const results = [];
@@ -87,6 +104,7 @@ for (const g of found.values()) {
     phone: match?.phone || g.phone || '',
     lat: match?.lat ?? g.lat,
     lng: match?.lng ?? g.lng,
+    gardeUntil: g.gardeUntil || (match?.is24h ? '24/24' : ''),
     matched: !!match,
     garde: true
   });
@@ -94,5 +112,5 @@ for (const g of found.values()) {
 
 const out = { updated: new Date().toISOString(), count: results.length, results };
 fs.writeFileSync('garde.json', JSON.stringify(out, null, 1));
-console.log('Saved garde.json:', results.length, 'matched:', results.filter(r => r.matched).length);
-console.log(results.map(r => r.name).join(' | '));
+console.log('Saved garde.json:', results.length, 'with until:', results.filter(r => r.gardeUntil).length);
+console.log(results.map(r => r.name + ' [' + (r.gardeUntil || '?') + ']').join(' | '));
