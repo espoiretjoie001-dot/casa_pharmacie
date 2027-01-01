@@ -15,119 +15,37 @@
   --blue:#38bdf8; --amber:#f59e0b; --red:#ef4444;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{
-  margin:0;height:100%;overflow:hidden;
-  background:var(--bg1);color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-  user-select:none;
-}
-body::before{
-  content:"";position:fixed;inset:0;z-index:-1;
-  background:
-    radial-gradient(circle at 15% 12%, rgba(34,197,94,0.18), transparent 45%),
-    radial-gradient(circle at 85% 85%, rgba(56,189,248,0.16), transparent 45%),
-    linear-gradient(160deg, var(--bg2), var(--bg1));
-}
-.app{
-  height:100dvh;max-width:540px;margin:auto;
-  display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);
-  gap:8px;
-}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg1);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 12%, rgba(34,197,94,0.18), transparent 45%),radial-gradient(circle at 85% 85%, rgba(56,189,248,0.16), transparent 45%),linear-gradient(160deg, var(--bg2), var(--bg1))}
+.app{height:100dvh;max-width:540px;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px);gap:8px}
 .topbar{display:flex;align-items:center;justify-content:space-between;flex:none}
 .brand{display:flex;align-items:center;gap:10px}
-.brand-icon{
-  width:42px;height:42px;border-radius:13px;
-  background:linear-gradient(135deg,#22c55e,#0d9488);
-  display:grid;place-items:center;font-size:22px;color:#03150c;
-  box-shadow:0 6px 20px var(--primary-glow);
-}
+.brand-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#22c55e,#0d9488);display:grid;place-items:center;font-size:22px;color:#03150c;box-shadow:0 6px 20px var(--primary-glow)}
 .brand h1{font-size:15px;margin:0;font-weight:800}
 .brand p{font-size:10px;margin:0;color:var(--muted)}
-.icon-btn{
-  width:42px;height:42px;border-radius:13px;
-  background:var(--glass);border:1px solid var(--glass-border);
-  color:var(--blue);font-size:19px;display:grid;place-items:center;
-  cursor:pointer;touch-action:manipulation;
-}
+.icon-btn{width:42px;height:42px;border-radius:13px;background:var(--glass);border:1px solid var(--glass-border);color:var(--blue);font-size:19px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
 .icon-btn:active{transform:scale(.92)}
-.segmented{
-  display:flex;padding:4px;gap:4px;flex:none;
-  background:var(--glass);border:1px solid var(--glass-border);
-  border-radius:16px;
-}
-.seg-btn{
-  flex:1;padding:9px 4px;border:0;background:transparent;
-  color:var(--muted);font-size:12px;font-weight:800;
-  border-radius:12px;cursor:pointer;touch-action:manipulation;
-}
-.seg-btn.active{
-  background:linear-gradient(135deg, rgba(34,197,94,0.28), rgba(34,197,94,0.08));
-  color:#fff;
-  box-shadow:inset 0 0 0 1px var(--primary), 0 4px 12px #0004;
-}
-.search-box{
-  display:flex;align-items:center;gap:8px;
-  background:var(--glass);border:1px solid var(--glass-border);
-  border-radius:14px;padding:0 10px;flex:none;
-}
-.search-box input{
-  flex:1;border:0;outline:0;background:transparent;
-  color:#fff;font:inherit;font-size:13px;padding:11px 2px;
-}
+.segmented{display:flex;padding:4px;gap:4px;flex:none;background:var(--glass);border:1px solid var(--glass-border);border-radius:16px}
+.seg-btn{flex:1;padding:9px 4px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.seg-btn.active{background:linear-gradient(135deg, rgba(34,197,94,0.28), rgba(34,197,94,0.08));color:#fff;box-shadow:inset 0 0 0 1px var(--primary), 0 4px 12px #0004}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:0 10px;flex:none}
+.search-box input{flex:1;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:13px;padding:11px 2px}
 .search-box input::placeholder{color:var(--muted)}
-.clear-btn{
-  border:0;background:rgba(255,255,255,0.1);color:#fff;
-  width:26px;height:26px;border-radius:50%;
-  display:none;place-items:center;font-size:13px;cursor:pointer;
-}
+.clear-btn{border:0;background:rgba(255,255,255,0.1);color:#fff;width:26px;height:26px;border-radius:50%;display:none;place-items:center;font-size:13px;cursor:pointer}
 .clear-btn.show{display:grid}
-.chips{
-  display:flex;gap:6px;overflow-x:auto;flex:none;
-  padding-bottom:2px;scrollbar-width:none;
-}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{
-  flex:none;padding:7px 13px;border-radius:20px;
-  background:var(--glass);border:1px solid var(--glass-border);
-  color:var(--muted);font-size:12px;font-weight:700;
-  cursor:pointer;touch-action:manipulation;white-space:nowrap;
-}
-.chip.active{
-  background:rgba(56,189,248,0.22);
-  border-color:var(--blue);color:#fff;
-}
-.info-bar{
-  display:flex;align-items:center;justify-content:space-between;
-  font-size:10.5px;color:var(--muted);flex:none;padding:0 4px;gap:6px;
-}
+.chip{flex:none;padding:7px 13px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-border);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.chip.active{background:rgba(56,189,248,0.22);border-color:var(--blue);color:#fff}
+.info-bar{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);flex:none;padding:0 4px;gap:6px}
 .info-bar b{color:#fff}
-.notice-bar{
-  flex:none;
-  background:rgba(245,158,11,0.16);
-  border:1px solid rgba(245,158,11,0.45);
-  color:#fde68a;border-radius:12px;padding:9px 12px;
-  font-size:11.5px;line-height:1.6;
-  display:none;
-}
+.notice-bar{flex:none;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fde68a;border-radius:12px;padding:9px 12px;font-size:11.5px;line-height:1.6;display:none}
 .notice-bar.show{display:block}
-.list{
-  flex:1;min-height:0;overflow-y:auto;
-  display:flex;flex-direction:column;gap:10px;
-  padding-bottom:12px;
-}
-.card{
-  background:var(--glass);border:1px solid var(--glass-border);
-  border-radius:18px;padding:13px;
-  display:flex;flex-direction:column;gap:7px;
-  box-shadow:0 10px 26px #0005;
-}
+.list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.card{background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;padding:13px;display:flex;flex-direction:column;gap:7px;box-shadow:0 10px 26px #0005}
 .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .card-name{font-size:14.5px;font-weight:800;line-height:1.45;margin:0}
-.badge{
-  flex:none;padding:3px 9px;border-radius:20px;
-  font-size:10px;font-weight:800;
-}
+.badge{flex:none;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800}
 .badge.open{background:rgba(34,197,94,0.2);color:#4ade80;border:1px solid rgba(34,197,94,0.5)}
 .badge.closed{background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45)}
 .badge.h24{background:rgba(56,189,248,0.2);color:#7dd3fc;border:1px solid rgba(56,189,248,0.5)}
@@ -135,83 +53,28 @@ body::before{
 .meta span{flex:none;opacity:.85}
 .meta.hours-line{color:#93c5fd;font-size:11.5px}
 .actions{display:flex;gap:7px;margin-top:2px}
-.act{
-  flex:1;padding:9px 6px;border-radius:12px;
-  border:1px solid var(--glass-border);
-  background:rgba(255,255,255,0.06);
-  color:#fff;font-size:11.5px;font-weight:800;
-  text-decoration:none;
-  display:flex;align-items:center;justify-content:center;gap:4px;
-  cursor:pointer;touch-action:manipulation;
-}
+.act{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.06);color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;touch-action:manipulation}
 .act.call{background:linear-gradient(135deg,#22c55e,#15803d);border:0;color:#03150c}
 .act.map{background:linear-gradient(135deg,#38bdf8,#0284c7);border:0;color:#031322}
-.act:disabled{opacity:.45;pointer-events:none}
-.empty{
-  text-align:center;padding:28px 16px;color:var(--muted);
-  background:var(--glass);border:1px dashed var(--glass-border);
-  border-radius:18px;font-size:13px;line-height:1.8;
-}
-.load-more{
-  margin:4px auto 8px;padding:10px 22px;border-radius:20px;
-  border:1px solid var(--blue);background:rgba(56,189,248,0.16);
-  color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;
-}
-.emergency-bar{
-  flex:none;display:flex;gap:8px;
-  background:rgba(245,158,11,0.14);
-  border:1px solid rgba(245,158,11,0.4);
-  border-radius:14px;padding:8px 11px;
-  align-items:center;justify-content:space-between;
-  font-size:11px;color:#fde68a;
-}
-.emergency-bar a{
-  background:var(--amber);color:#211400;font-weight:900;
-  text-decoration:none;padding:6px 12px;border-radius:10px;
-  font-size:12px;white-space:nowrap;
-}
-.modal{
-  position:fixed;inset:0;z-index:200;
-  background:rgba(2,8,14,0.86);backdrop-filter:blur(8px);
-  display:none;place-items:center;padding:16px;
-}
+.empty{text-align:center;padding:28px 16px;color:var(--muted);background:var(--glass);border:1px dashed var(--glass-border);border-radius:18px;font-size:13px;line-height:1.8}
+.load-more{margin:4px auto 8px;padding:10px 22px;border-radius:20px;border:1px solid var(--blue);background:rgba(56,189,248,0.16);color:#fff;font-weight:800;font-size:12.5px;cursor:pointer}
+.emergency-bar{flex:none;display:flex;gap:8px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);border-radius:14px;padding:8px 11px;align-items:center;justify-content:space-between;font-size:11px;color:#fde68a}
+.emergency-bar a{background:var(--amber);color:#211400;font-weight:900;text-decoration:none;padding:6px 12px;border-radius:10px;font-size:12px;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:200;background:rgba(2,8,14,0.86);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px}
 .modal.open{display:grid}
-.modal-box{
-  width:min(100%,430px);max-height:86dvh;overflow-y:auto;
-  background:var(--glass);border:1px solid var(--glass-border);
-  border-radius:22px;padding:18px 15px;
-}
+.modal-box{width:min(100%,430px);max-height:86dvh;overflow-y:auto;background:var(--glass);border:1px solid var(--glass-border);border-radius:22px;padding:18px 15px}
 .modal-box h3{margin:0 0 12px;text-align:center;color:var(--blue);font-size:17px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:700}
-.field input{
-  width:100%;padding:10px 11px;border-radius:11px;
-  border:1px solid var(--glass-border);background:#081624;
-  color:#fff;font:inherit;font-size:12.5px;outline:none;
-}
-.modal-btn{
-  width:100%;padding:11px;border-radius:12px;border:0;
-  background:linear-gradient(135deg,#38bdf8,#0284c7);
-  color:#031322;font-weight:900;font-size:13px;cursor:pointer;
-}
-.modal-btn.secondary{
-  background:rgba(255,255,255,0.08);color:#fff;
-  border:1px solid var(--glass-border);margin-top:8px;
-}
-.modal-btn.danger{
-  background:rgba(239,68,68,0.18);color:#fca5a5;
-  border:1px solid rgba(239,68,68,0.45);margin-top:8px;
-}
-.spinner{
-  width:24px;height:24px;border:3px solid rgba(255,255,255,0.15);
-  border-top-color:var(--primary);border-radius:50%;
-  animation:spin .8s linear infinite;margin:0 auto 8px;
-}
+.field input{width:100%;padding:10px 11px;border-radius:11px;border:1px solid var(--glass-border);background:#081624;color:#fff;font:inherit;font-size:12.5px;outline:none}
+.modal-btn{width:100%;padding:11px;border-radius:12px;border:0;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#031322;font-weight:900;font-size:13px;cursor:pointer}
+.modal-btn.secondary{background:rgba(255,255,255,0.08);color:#fff;border:1px solid var(--glass-border);margin-top:8px}
+.modal-btn.danger{background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);margin-top:8px}
+.spinner{width:24px;height:24px;border:3px solid rgba(255,255,255,0.15);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 8px}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-
 <div class="app">
   <div class="topbar">
     <div class="brand">
@@ -223,18 +86,15 @@ body::before{
     </div>
     <button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات">⚙️</button>
   </div>
-
   <div class="segmented">
     <button class="seg-btn active" data-mode="open" type="button">🔓 المفتوحة الآن</button>
     <button class="seg-btn" data-mode="all" type="button">📋 جميع الصيدليات</button>
   </div>
-
   <div class="search-box">
     <span>🔍</span>
     <input id="searchInput" type="search" placeholder="ابحث باسم الصيدلية أو الحي…">
     <button class="clear-btn" id="clearSearchBtn" type="button" aria-label="مسح البحث">✕</button>
   </div>
-
   <div class="chips" id="districtChips">
     <button class="chip active" data-q="" type="button">كل الدار البيضاء</button>
     <button class="chip" data-q="المعاريف" type="button">المعاريف</button>
@@ -266,77 +126,57 @@ body::before{
     <button class="chip" data-q="المحمدية" type="button">المحمدية</button>
     <button class="chip" data-q="عين حرودة" type="button">عين حرودة</button>
   </div>
-
   <div class="info-bar">
     <span id="countText">جارٍ التحميل…</span>
     <button id="refreshBtn" style="background:none;border:0;color:var(--blue);font-weight:800;font-size:11px;cursor:pointer" type="button">🔄 تحديث</button>
   </div>
-
   <div id="noticeBar" class="notice-bar"></div>
-
   <div class="list" id="list">
     <div class="empty"><div class="spinner"></div>جارٍ تحضير قائمة الصيدليات…</div>
   </div>
-
   <div class="emergency-bar">
     <span>الحراسة الرسمية (SNI): اتصل مباشرة لمعرفة صيدلية الحراسة</span>
     <a href="tel:2233">📞 2233</a>
   </div>
 </div>
-
 <div class="modal" id="settingsModal">
   <div class="modal-box">
     <h3>⚙️ إعدادات التطبيق</h3>
     <div class="field">
       <label for="importFile">استيراد قائمة صيدليات (JSON أو CSV):</label>
       <input id="importFile" type="file" accept=".json,.csv,.txt">
-      <p style="font-size:10.5px;color:var(--muted);line-height:1.6;margin:6px 0 0">
-        JSON: results أو places أو pharmacies مع name, address, phone, lat, lng.
-        CSV: name,address,phone,lat,lng,hours
-      </p>
+      <p style="font-size:10.5px;color:var(--muted);line-height:1.6;margin:6px 0 0">JSON: results أو places أو pharmacies مع name, address, phone, lat, lng. CSV: name,address,phone,lat,lng,hours</p>
     </div>
     <button class="modal-btn" id="refreshNowBtn" type="button">🔄 تحديث بيانات الصيدليات</button>
     <button class="modal-btn danger" id="clearDataBtn" type="button">🗑 مسح البيانات المحفوظة</button>
     <button class="modal-btn secondary" id="closeSettingsBtn" type="button">إغلاق</button>
   </div>
 </div>
-
 <div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#38bdf8;color:#031322;padding:10px 18px;border-radius:14px;font-weight:800;font-size:12.5px;transition:.25s;z-index:300;pointer-events:none"></div>
-
 <script>
 const DATA_URL = 'pharmacies.json';
 const CASABLANCA = { lat: 33.5731, lng: -7.5898 };
-const CACHE_KEY = 'casa_pharmacies_cache_v2';
-
+const CACHE_KEY = 'casa_pharmacies_cache_v3';
 const $ = id => document.getElementById(id);
-
 const SEED_PLACES = [
   { id:'seed-1', name:'Pharmacie & Parapharmacie Emeraude', address:'Boulevard El Qods، قرب السالمية 1، الدار البيضاء', phone:'', lat:33.5862, lng:-7.5683, is24h:true, hours:'24 ساعة', source:'seed' },
   { id:'seed-2', name:'صيدلية شارع القدس', address:'Bd El Qods، الدار البيضاء', phone:'', lat:33.5891, lng:-7.5732, is24h:false, hours:'08:30 – 20:00', source:'seed' },
-  { id:'seed-3', name:'صيدلية الشعب', address:'N°23-25, Rue 226، الدار البيضاء', phone:'', lat:33.5920, lng:-7.5620, is24h:false, hours:'08:30 – 20:45', source:'seed' },
-  { id:'seed-4', name:'صيدلية الأنفا', address:'حي أنفا، الدار البيضاء', phone:'', lat:33.5885, lng:-7.6605, is24h:false, hours:'08:00 – 20:00', source:'seed' },
-  { id:'seed-5', name:'صيدلية المعاريف', address:'شارع الزرقطوني، المعاريف، الدار البيضاء', phone:'', lat:33.5821, lng:-7.6324, is24h:false, hours:'08:30 – 20:30', source:'seed' },
-  { id:'seed-17', name:'صيدلية وسط المدينة 24 ساعة', address:'وسط المدينة، الدار البيضاء', phone:'', lat:33.5923, lng:-7.6182, is24h:true, hours:'24 ساعة', source:'seed' },
-  { id:'seed-25', name:'صيدلية دار بوعزة 24 ساعة', address:'دار بوعزة، الدار البيضاء', phone:'', lat:33.5232, lng:-7.7942, is24h:true, hours:'24 ساعة', source:'seed' }
+  { id:'seed-3', name:'صيدلية الشعب', address:'N°23-25, Rue 226، الدار البيضاء', phone:'', lat:33.5920, lng:-7.5620, is24h:false, hours:'08:30 – 20:45', source:'seed' }
 ];
-
 let mode = 'open';
 let query = '';
 let placesMap = new Map();
 let sourceLabel = 'جارٍ التحميل';
 let loading = false;
 let visibleCount = 60;
-
 const normName = s => String(s || '').toLowerCase().replace(/pharmacie|صيدلية|para|parapharmacie/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const AR_DIGITS = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
 function cleanPhone(p){ return String(p||'').replace(/[٠-٩]/g,d=>AR_DIGITS[d]||d).replace(/[^+\d]/g,''); }
-
 function calcDistanceKm(lat1,lon1,lat2,lon2){
   const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
   const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
-
 function getCasablancaNow(){
   try{
     const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
@@ -348,12 +188,10 @@ function getCasablancaNow(){
     return { wd:d.getDay(), minutes:d.getHours()*60+d.getMinutes() };
   }
 }
-
 function isTypicalOpen(now){
   if(now.wd===0) return false;
   return now.minutes>=8*60+30 && now.minutes<=20*60;
 }
-
 function evalHoursString(hours, now){
   const h=String(hours||'').trim().toLowerCase();
   if(!h) return null;
@@ -368,7 +206,6 @@ function evalHoursString(hours, now){
   }
   return false;
 }
-
 function getStatus(p, now){
   const is24=!!p.is24h||/24\s*\/\s*7|24h|24\s*ساعة|24 ساعة|24\/24/i.test(p.hours||'');
   if(is24) return { code:'h24', label:'24 ساعة', open:true, estimated:false };
@@ -381,16 +218,13 @@ function getStatus(p, now){
   const estOpen=isTypicalOpen(now);
   return { code:estOpen?'open':'closed', label:estOpen?'مفتوحة (تقديري)':'مغلقة (تقديري)', open:estOpen, estimated:true };
 }
-
 function fetchWithTimeout(url, options={}, ms=35000){
   const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(), ms);
   return fetch(url,{...options,signal:ctrl.signal}).finally(()=>clearTimeout(t));
 }
-
 function escapeHtml(s){
   return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-
 function addPlace(p, mergeNearby=false){
   if(!p||!p.lat||!p.lng) return false;
   if(p.id&&placesMap.has(p.id)){
@@ -420,11 +254,8 @@ function addPlace(p, mergeNearby=false){
   placesMap.set(key,p);
   return true;
 }
-
 function saveCache(){
-  try{
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ places: Array.from(placesMap.values()), ts: Date.now() }));
-  }catch(e){}
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify({ places: Array.from(placesMap.values()), ts: Date.now() })); }catch(e){}
 }
 function loadCache(){
   try{
@@ -436,15 +267,12 @@ function loadCache(){
   }catch(e){}
   return false;
 }
-
 async function fetchAll(){
   if(loading) return;
   loading=true;
   placesMap.clear();
-  SEED_PLACES.forEach(p=>addPlace(p));
   sourceLabel='جارٍ قراءة قائمة الصيدليات…';
   render();
-
   try{
     const res = await fetchWithTimeout(DATA_URL, {}, 20000);
     if(!res.ok) throw new Error('HTTP '+res.status);
@@ -463,52 +291,46 @@ async function fetchAll(){
         googleMapsUri: p.googleMapsUri
       }, true);
     });
+    if(!placesMap.size) throw new Error('القائمة فارغة');
     saveCache();
-    sourceLabel = arr.length ? `قائمة محلية (${placesMap.size} صيدلية)` : `قائمة احتياطية (${placesMap.size})`;
+    sourceLabel = `قائمة محلية (${placesMap.size} صيدلية)`;
   }catch(e){
+    SEED_PLACES.forEach(p=>addPlace(p));
     sourceLabel = `قائمة احتياطية (${placesMap.size})`;
     showToast('تعذر قراءة pharmacies.json: ' + (e.message || 'خطأ'), 4000);
   }
-
   loading=false;
   render();
 }
-
 function render(){
   const listEl=$('list'), noticeEl=$('noticeBar');
   const q=query.trim().toLowerCase();
   const now=getCasablancaNow();
   const all=Array.from(placesMap.values());
   const allEnriched=all.map(p=>({p, st:getStatus(p,now)}));
-
   let filtered=allEnriched.filter(({p,st})=>{
     const openOk=mode==='open'?st.open:true;
     const qOk=!q||(p.name+' '+p.address).toLowerCase().includes(q);
     return openOk&&qOk;
   });
-
   filtered.sort((a,b)=>{
     const score=st=>st.code==='h24'?3:(st.open?2:0);
     const d=score(b.st)-score(a.st);
     if(d!==0) return d;
     return (a.p.dist||99)-(b.p.dist||99);
   });
-
   const totalOpen=allEnriched.filter(x=>x.st.open).length;
   $('countText').innerHTML=`المعروض: <b>${Math.min(visibleCount,filtered.length)}</b> / ${filtered.length} (من أصل ${all.length}) · المفتوحة: <b>${totalOpen}</b> · ${sourceLabel}`;
-
   if(mode==='open'&&filtered.length===0){
     noticeEl.classList.add('show');
     noticeEl.innerHTML=`لا توجد صيدليات مسجلة كمفتوحة حالياً.<br>اضغط <b>«📋 جميع الصيدليات»</b> (${all.length}) أو اتصل بـ <b>2233</b>.`;
     listEl.innerHTML=`<div class="empty">لا توجد صيدليات مفتوحة الآن.<br>حوّل إلى «📋 جميع الصيدليات» أو اتصل بـ 2233.</div>`;
     return;
   } else noticeEl.classList.remove('show');
-
   if(!filtered.length){
     listEl.innerHTML=loading?`<div class="empty"><div class="spinner"></div>جارٍ جلب الصيدليات…</div>`:`<div class="empty">لا توجد نتائج مطابقة.<br>جرّب مسح البحث أو اختيار حي آخر.</div>`;
     return;
   }
-
   const slice=filtered.slice(0,visibleCount);
   let html=slice.map(({p,st})=>{
     const badgeClass=st.code==='h24'?'h24':(st.open?'open':'closed');
@@ -518,40 +340,29 @@ function render(){
     const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
     const hoursLine=p.hours||'';
     const hoursColor=st.open?'#93c5fd':'#fbbf24';
-
     return `
       <article class="card">
         <div class="card-top">
           <h2 class="card-name">${escapeHtml(p.name)}</h2>
           <span class="badge ${badgeClass}">${st.label}</span>
         </div>
-        <div class="meta">
-          <span>📍</span>
-          <div>${escapeHtml(p.address||'الدار البيضاء')} ${distTxt?`· <b>${distTxt}</b>`:''}</div>
-        </div>
-        <div class="meta">
-          <span>📞</span>
-          <div dir="ltr">${p.phone?escapeHtml(p.phone):'الهاتف غير متوفر (يمكن الاتصال بـ 2233)'}</div>
-        </div>
+        <div class="meta"><span>📍</span><div>${escapeHtml(p.address||'الدار البيضاء')} ${distTxt?`· <b>${distTxt}</b>`:''}</div></div>
+        <div class="meta"><span>📞</span><div dir="ltr">${p.phone?escapeHtml(p.phone):'الهاتف غير متوفر (يمكن الاتصال بـ 2233)'}</div></div>
         ${hoursLine?`<div class="meta hours-line" style="color:${hoursColor}"><span>🕒</span><div dir="ltr">${escapeHtml(hoursLine)}</div></div>`:(st.estimated?`<div class="meta hours-line" style="color:#fbbf24"><span>⏱️</span><div>التوقيت تقديري (الاثنين–السبت 8:30–20:00)</div></div>`:'')}
         <div class="actions">
           ${phoneClean?`<a class="act call" href="tel:${phoneClean}">📞 اتصال</a>`:`<a class="act call" href="tel:2233">📞 2233</a>`}
           <a class="act map" href="${dirUrl}" target="_blank" rel="noopener">🗺️ الاتجاهات</a>
           <a class="act" href="${mapsUrl}" target="_blank" rel="noopener">🌐 خرائط</a>
         </div>
-      </article>
-    `;
+      </article>`;
   }).join('');
-
   if(visibleCount<filtered.length){
     html+=`<button class="load-more" id="loadMoreBtn" type="button">تحميل المزيد (${filtered.length-visibleCount} متبقية)</button>`;
   }
-
   listEl.innerHTML=html;
   const lm=$('loadMoreBtn');
   if(lm) lm.onclick=()=>{ visibleCount+=80; render(); };
 }
-
 document.querySelectorAll('.seg-btn').forEach(btn=>{
   btn.onclick=()=>{
     mode=btn.dataset.mode; visibleCount=60;
@@ -559,7 +370,6 @@ document.querySelectorAll('.seg-btn').forEach(btn=>{
     render();
   };
 });
-
 function setQuery(v){
   query=v; visibleCount=60;
   $('searchInput').value=v;
@@ -577,23 +387,19 @@ document.querySelectorAll('.chip').forEach(chip=>{
     setQuery(chip.dataset.q||'');
   };
 });
-
 $('refreshBtn').onclick=async()=>{
   if(!confirm('إعادة قراءة قائمة الصيدليات؟')) return;
   try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
   await fetchAll();
 };
-
 $('settingsBtn').onclick=()=>$('settingsModal').classList.add('open');
 $('closeSettingsBtn').onclick=()=>$('settingsModal').classList.remove('open');
 $('settingsModal').onclick=e=>{ if(e.target.id==='settingsModal') e.target.classList.remove('open'); };
-
 $('refreshNowBtn').onclick=async()=>{
   $('settingsModal').classList.remove('open');
   try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
   await fetchAll();
 };
-
 $('clearDataBtn').onclick=()=>{
   try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
   $('settingsModal').classList.remove('open');
@@ -601,7 +407,6 @@ $('clearDataBtn').onclick=()=>{
   SEED_PLACES.forEach(p=>addPlace(p));
   render();
 };
-
 function parseCSV(text){
   const lines=text.split(/\r?\n/).filter(l=>l.trim());
   if(!lines.length) return [];
@@ -640,7 +445,6 @@ function parseCSV(text){
   }
   return list;
 }
-
 $('importFile').onchange=e=>{
   const file=e.target.files[0];
   if(!file) return;
@@ -651,7 +455,7 @@ $('importFile').onchange=e=>{
       let arr=[];
       if(/\.json$/i.test(file.name)||text.trim().startsWith('{')||text.trim().startsWith('[')){
         const data=JSON.parse(text);
-        arr=Array.isArray(data)?data:(Array.isArray(data.results)?data.results:(Array.isArray(data.places)?data.places:(Array.isArray(data.pharmacies)?data.pharmacies:[])));
+        arr=Array.isArray(data)?data:[STRIPPED]
         arr=arr.map(p=>({
           name:p.name||p.nom||p.displayName?.text||'',
           address:p.address||p.adresse||p.formattedAddress||'',
@@ -681,7 +485,6 @@ $('importFile').onchange=e=>{
   reader.readAsText(file);
   e.target.value='';
 };
-
 function showToast(msg, ms=3000){
   const t=$('toast');
   t.textContent=msg;
@@ -689,10 +492,7 @@ function showToast(msg, ms=3000){
   clearTimeout(t._timer);
   t._timer=setTimeout(()=>{ t.style.transform='translateX(-50%) translateY(90px)'; }, ms);
 }
-
-if(!loadCache()){
-  SEED_PLACES.forEach(p=>addPlace(p));
-}
+loadCache();
 visibleCount=60;
 render();
 fetchAll();
