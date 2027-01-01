@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T18:59:29.991Z",
+ "updated": "2027-01-01T19:49:42.336Z",
  "count": 72,
  "results": [
   {
@@ -8,6 +8,7 @@
    "phone": "+212522351516",
    "lat": 33.624763,
    "lng": -7.4977077,
+   "gardeUntil": "24/24",
    "matched": true,
    "garde": true
   },
@@ -17,6 +18,7 @@
    "phone": "+212522728091",
    "lat": 33.5823471,
    "lng": -7.530336,
+   "gardeUntil": "24/24",
    "matched": true,
    "garde": true
   },
@@ -26,6 +28,7 @@
    "phone": "+212522901424",
    "lat": 33.5553578,
    "lng": -7.6899021,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -35,6 +38,7 @@
    "phone": "+212522335774",
    "lat": 33.5146778,
    "lng": -7.6491757,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -44,6 +48,7 @@
    "phone": "+212522352928",
    "lat": 33.61635191295379,
    "lng": -7.529369582841916,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -53,6 +58,7 @@
    "phone": "+212522933633",
    "lat": 33.56783401957126,
    "lng": -7.681694323255924,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -62,6 +68,7 @@
    "phone": "+212522767641",
    "lat": 33.615338,
    "lng": -7.5032413,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -71,6 +78,7 @@
    "phone": "+212522663278",
    "lat": 33.6021541,
    "lng": -7.5240977,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -80,6 +88,7 @@
    "phone": "+212620201920",
    "lat": 33.5103443,
    "lng": -7.6905007,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -89,6 +98,7 @@
    "phone": "+212522909447",
    "lat": 33.54047522537285,
    "lng": -7.695389109314588,
+   "gardeUntil": "24/24",
    "matched": true,
    "garde": true
   },
@@ -98,6 +108,7 @@
    "phone": "+212522650191",
    "lat": 33.5202713,
    "lng": -7.6782826,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -107,6 +118,7 @@
    "phone": "0522372828",
    "lat": 33.530151,
    "lng": -7.566227,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": false,
    "garde": true
   },
@@ -116,6 +128,7 @@
    "phone": "+212522256983",
    "lat": 33.5579114,
    "lng": -7.6416178,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -125,6 +138,7 @@
    "phone": "+212522932829",
    "lat": 33.5580789,
    "lng": -7.6805739,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -134,6 +148,7 @@
    "phone": "+212522714284",
    "lat": 33.58016614635353,
    "lng": -7.525544706023544,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -143,6 +158,7 @@
    "phone": "+212522445750",
    "lat": 33.584072,
    "lng": -7.608672,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -152,6 +168,7 @@
    "phone": "+212522797874",
    "lat": 33.5828423,
    "lng": -7.6850163,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -161,6 +178,7 @@
    "phone": "+212522211426",
    "lat": 33.5557146,
    "lng": -7.5983539,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -170,6 +188,7 @@
    "phone": "+212522343218",
    "lat": 33.5972509,
    "lng": -7.5446426,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -179,6 +198,7 @@
    "phone": "+212522601246",
    "lat": 33.58154812971835,
    "lng": -7.563235954196547,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -188,6 +208,7 @@
    "phone": "+212522248054",
    "lat": 33.5964352,
    "lng": -7.5888307,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -197,6 +218,7 @@
    "phone": "+212522855948",
    "lat": 33.571747182452356,
    "lng": -7.601092584608515,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -206,6 +228,7 @@
    "phone": "+212522766646",
    "lat": 33.6101028,
    "lng": -7.4837895,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -215,6 +238,7 @@
    "phone": "+212522218315",
    "lat": 33.54088095906912,
    "lng": -7.59060377778279,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -224,6 +248,7 @@
    "phone": "+212522624648",
    "lat": 33.5833781,
    "lng": -7.5735954,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -233,6 +258,7 @@
    "phone": "+212522601439",
    "lat": 33.5851921,
    "lng": -7.555368299999999,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -242,6 +268,7 @@
    "phone": "+212 522 94 99 34",
    "lat": 33.5674979,
    "lng": -7.6505023,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": false,
    "garde": true
   },
@@ -251,6 +278,7 @@
    "phone": "+212522871112",
    "lat": 33.52768841600548,
    "lng": -7.613311369182247,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -260,6 +288,7 @@
    "phone": "+212522616956",
    "lat": 33.58773282814116,
    "lng": -7.574070022722639,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -269,6 +298,7 @@
    "phone": "+212522673368",
    "lat": 33.61127820296537,
    "lng": -7.5366714213743276,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -278,6 +308,7 @@
    "phone": "+212522214813",
    "lat": 33.54931743758089,
    "lng": -7.599667662603478,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -287,6 +318,7 @@
    "phone": "+212522363327",
    "lat": 33.584230704807155,
    "lng": -7.650724956483461,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -296,6 +328,7 @@
    "phone": "+212522508914",
    "lat": 33.55276064129984,
    "lng": -7.594411409326299,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -305,6 +338,7 @@
    "phone": "+212522343402",
    "lat": 33.6177938,
    "lng": -7.5463805,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -314,6 +348,7 @@
    "phone": "+212522949339",
    "lat": 33.5981895,
    "lng": -7.6476276,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -323,6 +358,7 @@
    "phone": "+212522860654",
    "lat": 33.57087858626896,
    "lng": -7.6258022327679615,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -332,6 +368,7 @@
    "phone": "+212522601724",
    "lat": 33.58233860300567,
    "lng": -7.551962642020584,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -341,6 +378,7 @@
    "phone": "+212522626245",
    "lat": 33.5758612,
    "lng": -7.5691629,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -350,6 +388,7 @@
    "phone": "+212522556969",
    "lat": 33.543642382459765,
    "lng": -7.561438262286819,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -359,6 +398,7 @@
    "phone": "+212522753264",
    "lat": 33.58087656242265,
    "lng": -7.503761923594498,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -368,6 +408,7 @@
    "phone": "+212522973223",
    "lat": 33.5274157,
    "lng": -7.6497558,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -377,6 +418,7 @@
    "phone": "+212522405259",
    "lat": 33.5934823,
    "lng": -7.6004151,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -386,6 +428,7 @@
    "phone": "+212522266819",
    "lat": 33.5931879,
    "lng": -7.6431813,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -395,6 +438,7 @@
    "phone": "+212522787544",
    "lat": 33.5346107,
    "lng": -7.64023,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -404,6 +448,7 @@
    "phone": "+212522708584",
    "lat": 33.57527505257962,
    "lng": -7.51410831532371,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -413,6 +458,7 @@
    "phone": "+212522521922",
    "lat": 33.5281998,
    "lng": -7.6087211,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -422,6 +468,7 @@
    "phone": "+212522739493",
    "lat": 33.6117235,
    "lng": -7.4956202,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -431,6 +478,7 @@
    "phone": "+212522527135",
    "lat": 33.552385140571246,
    "lng": -7.60748878301162,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -440,6 +488,7 @@
    "phone": "+212520474228",
    "lat": 33.5746943,
    "lng": -7.708619,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -449,6 +498,7 @@
    "phone": "+212522822330",
    "lat": 33.56077702489595,
    "lng": -7.5947569905239005,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -458,6 +508,7 @@
    "phone": "+212522813583",
    "lat": 33.575256148679436,
    "lng": -7.593060405423932,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -467,6 +518,7 @@
    "phone": "+212522620226",
    "lat": 33.59466566024035,
    "lng": -7.569204544203857,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -476,6 +528,7 @@
    "phone": "+212522914578",
    "lat": 33.5560888,
    "lng": -7.6972031,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -485,6 +538,7 @@
    "phone": "+212522391466",
    "lat": 33.5988748,
    "lng": -7.652633,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -494,6 +548,7 @@
    "phone": "+212522800970",
    "lat": 33.5748849,
    "lng": -7.5907771,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -503,6 +558,7 @@
    "phone": "",
    "lat": null,
    "lng": null,
+   "gardeUntil": "",
    "matched": false,
    "garde": true
   },
@@ -512,6 +568,7 @@
    "phone": "+212522800970",
    "lat": 33.5748849,
    "lng": -7.5907771,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -521,6 +578,7 @@
    "phone": "",
    "lat": null,
    "lng": null,
+   "gardeUntil": "",
    "matched": false,
    "garde": true
   },
@@ -530,6 +588,7 @@
    "phone": "+212522786205",
    "lat": 33.53800042699509,
    "lng": -7.651515906745907,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -539,6 +598,7 @@
    "phone": "+212522289944",
    "lat": 33.57026104222592,
    "lng": -7.60980958650818,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -548,6 +608,7 @@
    "phone": "+212522707279",
    "lat": 33.5681858,
    "lng": -7.5384019,
+   "gardeUntil": "",
    "matched": false,
    "garde": true
   },
@@ -557,6 +618,7 @@
    "phone": "+212522933633",
    "lat": 33.5681858,
    "lng": -7.5384019,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": false,
    "garde": true
   },
@@ -566,6 +628,7 @@
    "phone": "+212522786205",
    "lat": 33.53800042699509,
    "lng": -7.651515906745907,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -575,6 +638,7 @@
    "phone": "+212522601439",
    "lat": 33.5576503,
    "lng": -7.6449408,
+   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
@@ -584,6 +648,7 @@
    "phone": "+212522601724",
    "lat": 33.5821626,
    "lng": -7.5519719,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -593,6 +658,7 @@
    "phone": "+212522616956",
    "lat": 33.5877324,
    "lng": -7.5741261,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": false,
    "garde": true
   },
@@ -602,6 +668,7 @@
    "phone": "+212522604884",
    "lat": 33.5778963,
    "lng": -7.5691706,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -611,6 +678,7 @@
    "phone": "+212522500176",
    "lat": 33.5547049,
    "lng": -7.607413,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -620,6 +688,7 @@
    "phone": "+212522727055",
    "lat": 33.5740067,
    "lng": -7.5609223,
+   "gardeUntil": "حتى منتصف الليل",
    "matched": false,
    "garde": true
   },
@@ -629,6 +698,7 @@
    "phone": "+212522786205",
    "lat": 33.53800042699509,
    "lng": -7.651515906745907,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -638,6 +708,7 @@
    "phone": "",
    "lat": null,
    "lng": null,
+   "gardeUntil": "",
    "matched": false,
    "garde": true
   },
@@ -647,6 +718,7 @@
    "phone": "+212522800970",
    "lat": 33.5748849,
    "lng": -7.5907771,
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   }
