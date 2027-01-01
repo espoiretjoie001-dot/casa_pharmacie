@@ -187,7 +187,7 @@ function render(){
 const listEl=$('list'),noticeEl=$('noticeBar');const q=query.trim().toLowerCase();const now=getCasablancaNow();
 let enriched,total;
 if(mode==='garde'){
-enriched=gardePlaces.map(p=>({p,st:{code:'garde',label:'🌙 حراسة',open:true,estimated:false}}));
+enriched=gardePlaces.map(p=>({p,st:{code:'garde',label:p.gardeUntil?('🌙 '+p.gardeUntil):'🌙 حراسة',open:true,estimated:false}}));
 total=gardePlaces.length;
 }else{
 const all=Array.from(placesMap.values());
@@ -272,21 +272,4 @@ function setQuery(v){query=v;$('searchInput').value=v;$('clearSearchBtn').classL
 $('searchInput').addEventListener('input',e=>setQuery(e.target.value));
 $('clearSearchBtn').onclick=()=>setQuery('');
 $('refreshBtn').onclick=async()=>{fetchGarde();if(!confirm('إعادة قراءة قائمة الصيدليات؟'))return;try{localStorage.removeItem(CACHE_KEY);}catch(e){}await fetchAll();};
-$('settingsBtn').onclick=()=>$('settingsModal').classList.add('open');
-$('closeSettingsBtn').onclick=()=>$('settingsModal').classList.remove('open');
-$('settingsModal').onclick=e=>{if(e.target.id==='settingsModal')e.target.classList.remove('open');};
-$('refreshNowBtn').onclick=async()=>{$('settingsModal').classList.remove('open');fetchGarde();try{localStorage.removeItem(CACHE_KEY);}catch(e){}await fetchAll();};
-$('clearDataBtn').onclick=()=>{try{localStorage.removeItem(CACHE_KEY);}catch(e){}$('settingsModal').classList.remove('open');placesMap.clear();SEED_PLACES.forEach(p=>addPlace(p));render();};
-$('importFile').onchange=e=>{
-const file=e.target.files[0];if(!file)return;const reader=new FileReader();
-reader.onload=()=>{try{const data=JSON.parse(String(reader.result||''));let arr=Array.isArray(data)?data:[STRIPPED]
-arr=arr.map(p=>({name:p.name||'',address:p.address||'',phone:p.phone||'',lat:Number(p.lat),lng:Number(p.lng),hours:p.hours||'',is24h:!!p.is24h,source:'official'}));
-arr=arr.filter(p=>p.name&&p.lat&&p.lng);let added=0;arr.forEach(p=>{if(addPlace(p,true))added++;});
-saveCache();render();showToast(`تم استيراد ${added} صيدلية جديدة (الإجمالي ${placesMap.size})`);$('settingsModal').classList.remove('open');
-}catch(err){showToast('تعذر قراءة الملف: '+err.message);}};
-reader.readAsText(file);e.target.value='';};
-function showToast(msg,ms=3000){const t=$('toast');t.textContent=msg;t.style.transform='translateX(-50%) translateY(0)';clearTimeout(t._timer);t._timer=setTimeout(()=>{t.style.transform='translateX(-50%) translateY(90px)';},ms);}
-loadCache();render();fetchAll();fetchGarde();
-</script>
-</body>
-</html>
+$('settingsBtn').onclick=()=>$('settingsModal').classList.add('
