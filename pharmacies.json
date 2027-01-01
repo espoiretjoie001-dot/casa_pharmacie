@@ -13,13 +13,13 @@
     },
     {
       "name": "صيدلية عثماني",
-      "address": "Rue 43, قرب Avenue des Forces Auxiliaires، الدار البيضاء",
-      "phone": "",
+      "address": "114 Rue 20, Hay El Massira 2, Bournazel, Casablanca",
+      "phone": "0522703473",
       "lat": 33.5759093,
       "lng": -7.5439151,
       "is24h": false,
       "hours": "",
-      "source": "manual"
+      "source": "manual-fix"
     },
     {
       "name": "Nouvelle Pharmacie AlAmal",
@@ -11709,13 +11709,13 @@
     },
     {
       "name": "Pharmacie Otmani",
-      "address": "Hay massira ii, rue 20 n° 114, Casablanca",
-      "phone": "+212522703473",
-      "lat": null,
-      "lng": null,
+      "address": "114 Rue 20, Hay El Massira 2, Bournazel, Casablanca",
+      "phone": "0522703473",
+      "lat": 33.5759093,
+      "lng": -7.5439151,
       "hours": "",
       "is24h": false,
-      "source": "syndicat"
+      "source": "manual-fix"
     },
     {
       "name": "Pharmacie Oued Tansift",
@@ -13439,13 +13439,13 @@
     {
       "id": "google-otmani",
       "name": "Pharmacie Otmani",
-      "address": "Hay Massira, Rue 20, Hay Moulay Rachid, Casablanca",
+      "address": "114 Rue 20, Hay El Massira 2, Bournazel, Casablanca",
       "phone": "0522703473",
-      "lat": 33.5627982,
-      "lng": -7.5705381,
+      "lat": 33.5759093,
+      "lng": -7.5439151,
       "hours": "",
       "is24h": false,
-      "source": "google-screenshot"
+      "source": "manual-fix"
     },
     {
       "id": "google-moulayrachid",
