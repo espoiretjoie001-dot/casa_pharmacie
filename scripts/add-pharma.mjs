@@ -8,16 +8,16 @@ const norm = s => (s || '').toLowerCase().normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '').replace(/pharmacie/g, '')
   .replace(/[^a-z0-9]/g, '');
 
-// names already present in Casablanca area
 const known = new Set(list
   .filter(p => p.lat > 33.4 && p.lat < 33.75 && p.lng > -7.8 && p.lng < -7.35)
   .map(p => norm(p.name)));
 
-// 1) get names + addresses from comment.ma
 const urls = [
-  'https://comment.ma/pharmacies-casablanca/',
-  'https://comment.ma/pharmacie-casablanca/',
-  'https://www.comment.ma/pharmacies-casablanca/'
+  'https://comment.ma/pharmacies-a-casablanca/',
+  'https://comment.ma/pharmacie-a-casablanca/',
+  'https://comment.ma/pharmacies-casablanca.html',
+  'https://comment.ma/pharmacies/a-casablanca/',
+  'https://comment.ma/pharmacies/casablanca/'
 ];
 let html = '';
 for (const u of urls) {
@@ -41,7 +41,6 @@ for (let i = 0; i < text.length; i++) {
 }
 console.log('Found in page:', found.length);
 
-// 2) geocode missing ones with Nominatim
 for (const f of found) {
   if (known.has(norm(f.name))) { skipped++; continue; }
   const q = encodeURIComponent(f.name + ' Casablanca Maroc');
