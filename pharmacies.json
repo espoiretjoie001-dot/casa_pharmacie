@@ -1,5 +1,5 @@
 {
-  "count": 1189,
+  "count": 1190,
   "results": [
     {
       "name": "Grande Pharmacie Normale",
@@ -11906,6 +11906,17 @@
       "hours": "",
       "is24h": false,
       "source": "syndicat"
+    },
+    {
+      "id": "comment-delaprefecture",
+      "name": "Pharmacie de la préfecture",
+      "address": "Bd du Nil, bloc 33 n°23 Sidi Othmane Moulay Rachid Casablanca",
+      "phone": "",
+      "lat": 33.5749186,
+      "lng": -7.5907414,
+      "hours": "",
+      "is24h": false,
+      "source": "comment.ma"
     }
   ],
   "pharmacies": []
