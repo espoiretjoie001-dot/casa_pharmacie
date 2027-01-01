@@ -186,6 +186,25 @@ function dedupe(list) {
   return result;
 }
 
+async function geocodeQuery(q) {
+  try {
+    const target = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-7.86,33.72,-7.36,33.44&q=' + encodeURIComponent(q);
+    const res = await fetchWithTimeout(target, {
+      headers: { 'User-Agent': 'CasaPharmacies/1.0 (contact: espoiretjoie007@gmail.com)', 'Accept': 'application/json' }
+    }, 15000);
+    const data = await res.json();
+    if (Array.isArray(data) && data[0]) return { lat: Number(data[0].lat), lng: Number(data[0].lon), via: 'nominatim' };
+  } catch (e) {}
+  try {
+    const target = 'https://photon.komoot.io/api/?limit=1&bbox=-7.86,33.44,-7.36,33.72&q=' + encodeURIComponent(q);
+    const res = await fetchWithTimeout(target, { headers: UA }, 15000);
+    const data = await res.json();
+    const f = data.features && data.features[0];
+    if (f) return { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], via: 'photon' };
+  } catch (e) {}
+  return null;
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -193,17 +212,8 @@ export default {
 
     if (url.pathname === '/geocode') {
       const q = url.searchParams.get('q') || '';
-      const target = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-7.86,33.72,-7.36,33.44&q=' + encodeURIComponent(q);
-      try {
-        const res = await fetchWithTimeout(target, {
-          headers: { 'User-Agent': 'CasaPharmacies/1.0 (contact: espoiretjoie007@gmail.com)', 'Accept': 'application/json' }
-        }, 15000);
-        const data = await res.json();
-        const hit = Array.isArray(data) && data[0] ? { lat: Number(data[0].lat), lng: Number(data[0].lon) } : null;
-        return new Response(JSON.stringify({ hit }), { headers: CORS });
-      } catch (e) {
-        return new Response(JSON.stringify({ hit: null, error: e.message }), { headers: CORS });
-      }
+      const hit = await geocodeQuery(q);
+      return new Response(JSON.stringify({ hit }), { headers: CORS });
     }
 
     if (url.pathname === '/collect') {
@@ -222,6 +232,11 @@ export default {
         return Math.hypot(dLat,dLng);
       };
       const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const cleanAddr = s => String(s||'')
+        .replace(/\\b(lot|lotissement|n°|no|num|bis|ter|immeuble|imm|residence|res)\\b\\.?/gi,' ')
+        .replace(/\\b\\d+\\b/g,' ')
+        .replace(/[,;]+/g,',')
+        .replace(/\\s+/g,' ').trim();
       function dedupe(list){
         const result=[];
         for(const p of list){
@@ -255,9 +270,11 @@ export default {
         return result;
       }
       async function geocodeOne(p){
+        const addr = cleanAddr(p.address);
         const queries = [
           p.name + ', ' + p.address + ', Casablanca',
-          p.address + ', Casablanca',
+          p.name + ', ' + addr + ', Casablanca',
+          addr + ', Casablanca',
           p.name + ', Casablanca'
         ];
         for(const q of queries){
@@ -267,7 +284,7 @@ export default {
             if(d.hit && d.hit.lat > 33.44 && d.hit.lat < 33.72 && d.hit.lng > -7.86 && d.hit.lng < -7.36){
               p.lat = d.hit.lat;
               p.lng = d.hit.lng;
-              p.geocoded = true;
+              p.geocoded = d.hit.via || true;
               return true;
             }
           }catch(e){ await sleep(1100); }
