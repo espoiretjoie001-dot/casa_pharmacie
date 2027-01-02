@@ -366,8 +366,8 @@ for (const [name, code, address, is24h, phone] of fromGoogle) {
 // Fix Pharmacie Otmani location
 for (const p of list) {
   if (/otmani|عثماني/i.test(p.name)) {
-    p.lat = 33.5759093;
-    p.lng = -7.5439151;
+    p.lat = 33.57306;
+    p.lng = -7.54769;
     p.address = '114 Rue 20, Hay El Massira 2, Bournazel, Casablanca';
     p.phone = '0522703473';
     p.source = 'manual-fix';
