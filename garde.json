@@ -1,6 +1,6 @@
 {
- "updated": "2027-01-01T19:49:42.336Z",
- "count": 72,
+ "updated": "2027-01-02T05:29:35.318Z",
+ "count": 65,
  "results": [
   {
    "name": "Pharmacie Benhima",
@@ -28,7 +28,7 @@
    "phone": "+212522901424",
    "lat": 33.5553578,
    "lng": -7.6899021,
-   "gardeUntil": "",
+   "gardeUntil": "24/24",
    "matched": true,
    "garde": true
   },
@@ -108,18 +108,18 @@
    "phone": "+212522650191",
    "lat": 33.5202713,
    "lng": -7.6782826,
-   "gardeUntil": "حتى 09:00 غداً",
+   "gardeUntil": "24/24",
    "matched": true,
    "garde": true
   },
   {
    "name": "Pharmacie Dadi",
-   "address": "500, bd de Dakhla Jamila 5, cité Djemaâ Casablanca, الدار البيضاء",
+   "address": "Casablanca",
    "phone": "0522372828",
-   "lat": 33.530151,
-   "lng": -7.566227,
-   "gardeUntil": "حتى 09:00 غداً",
-   "matched": false,
+   "lat": 33.5464671,
+   "lng": -7.5721396,
+   "gardeUntil": "24/24",
+   "matched": true,
    "garde": true
   },
   {
@@ -128,7 +128,7 @@
    "phone": "+212522256983",
    "lat": 33.5579114,
    "lng": -7.6416178,
-   "gardeUntil": "حتى 09:00 غداً",
+   "gardeUntil": "24/24",
    "matched": true,
    "garde": true
   },
@@ -163,6 +163,16 @@
    "garde": true
   },
   {
+   "name": "Pharmacie Meryem",
+   "address": "19 X bd Ibn Sina - ex Avicenne  Maarif Casablanca Casablanca",
+   "phone": "+212522363327",
+   "lat": 33.584230704807155,
+   "lng": -7.650724956483461,
+   "gardeUntil": "حتى 09:00 غداً",
+   "matched": true,
+   "garde": true
+  },
+  {
    "name": "Pharmacie Onzac",
    "address": "quartier Aïn Diab, 168 lotiss. Sindibad Casablanca Casablanca",
    "phone": "+212522797874",
@@ -183,6 +193,16 @@
    "garde": true
   },
   {
+   "name": "Pharmacie Quartier des Hôpitaux",
+   "address": "279 Bd Abdelmoumen, Casablanca 20340 casablanca",
+   "phone": "+212522860654",
+   "lat": 33.57087858626896,
+   "lng": -7.6258022327679615,
+   "gardeUntil": "",
+   "matched": true,
+   "garde": true
+  },
+  {
    "name": "Pharmacie Vidal",
    "address": "404  bd de la Grande Ceinture (A.Sebaa)  Aïn Sebaâ Casablanca Casablanca",
    "phone": "+212522343218",
@@ -198,7 +218,7 @@
    "phone": "+212522601246",
    "lat": 33.58154812971835,
    "lng": -7.563235954196547,
-   "gardeUntil": "حتى منتصف الليل",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -208,17 +228,7 @@
    "phone": "+212522248054",
    "lat": 33.5964352,
    "lng": -7.5888307,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Beyrouth",
-   "address": "99 Bis, rue de Beyrouth hay Laâyoune el Fida Casablanca Casablanca",
-   "phone": "+212522855948",
-   "lat": 33.571747182452356,
-   "lng": -7.601092584608515,
-   "gardeUntil": "حتى منتصف الليل",
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
    "garde": true
   },
@@ -228,27 +238,7 @@
    "phone": "+212522766646",
    "lat": 33.6101028,
    "lng": -7.4837895,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Familiale",
-   "address": "hay Moulay Abdallah, rue 187 n°15 Casablanca Casablanca",
-   "phone": "+212522218315",
-   "lat": 33.54088095906912,
-   "lng": -7.59060377778279,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Hay Hakam",
-   "address": "bd Ibn Tachfine   rue 21 n°40  Hakam I Ain Borja Casablanca Casablanca",
-   "phone": "+212522624648",
-   "lat": 33.5833781,
-   "lng": -7.5735954,
-   "gardeUntil": "حتى منتصف الليل",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -260,16 +250,6 @@
    "lng": -7.555368299999999,
    "gardeUntil": "",
    "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Hiba",
-   "address": "51 Bis, rue Banafsaj - ex Violettes Casablanca, الدار البيضاء",
-   "phone": "+212 522 94 99 34",
-   "lat": 33.5674979,
-   "lng": -7.6505023,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": false,
    "garde": true
   },
   {
@@ -298,7 +278,7 @@
    "phone": "+212522673368",
    "lat": 33.61127820296537,
    "lng": -7.5366714213743276,
-   "gardeUntil": "حتى 21:00",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -309,16 +289,6 @@
    "lat": 33.54931743758089,
    "lng": -7.599667662603478,
    "gardeUntil": "",
-   "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Meryem",
-   "address": "19 X bd Ibn Sina - ex Avicenne  Maarif Casablanca Casablanca",
-   "phone": "+212522363327",
-   "lat": 33.584230704807155,
-   "lng": -7.650724956483461,
-   "gardeUntil": "حتى منتصف الليل",
    "matched": true,
    "garde": true
   },
@@ -353,21 +323,11 @@
    "garde": true
   },
   {
-   "name": "Pharmacie Quartier des Hôpitaux",
-   "address": "279 Bd Abdelmoumen, Casablanca 20340 casablanca",
-   "phone": "+212522860654",
-   "lat": 33.57087858626896,
-   "lng": -7.6258022327679615,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": true,
-   "garde": true
-  },
-  {
    "name": "Pharmacie Houar Rifai",
    "address": "135 bd du fouarat, Casablanca",
    "phone": "+212522601724",
-   "lat": 33.58233860300567,
-   "lng": -7.551962642020584,
+   "lat": 33.5824133,
+   "lng": -7.5517022,
    "gardeUntil": "",
    "matched": true,
    "garde": true
@@ -378,8 +338,48 @@
    "phone": "+212522626245",
    "lat": 33.5758612,
    "lng": -7.5691629,
-   "gardeUntil": "حتى منتصف الليل",
+   "gardeUntil": "",
    "matched": true,
+   "garde": true
+  },
+  {
+   "name": "Pharmacie Beyrouth",
+   "address": "99 Bis, rue de Beyrouth hay Laâyoune el Fida Casablanca Casablanca",
+   "phone": "+212522855948",
+   "lat": 33.571747182452356,
+   "lng": -7.601092584608515,
+   "gardeUntil": "",
+   "matched": true,
+   "garde": true
+  },
+  {
+   "name": "Pharmacie Familiale",
+   "address": "hay Moulay Abdallah, rue 187 n°15 Casablanca Casablanca",
+   "phone": "+212522218315",
+   "lat": 33.54088095906912,
+   "lng": -7.59060377778279,
+   "gardeUntil": "",
+   "matched": true,
+   "garde": true
+  },
+  {
+   "name": "Pharmacie Hay Hakam",
+   "address": "bd Ibn Tachfine   rue 21 n°40  Hakam I Ain Borja Casablanca Casablanca",
+   "phone": "+212522624648",
+   "lat": 33.5833781,
+   "lng": -7.5735954,
+   "gardeUntil": "",
+   "matched": true,
+   "garde": true
+  },
+  {
+   "name": "Pharmacie Hiba",
+   "address": "51 Bis, rue Banafsaj - ex Violettes Casablanca, الدار البيضاء",
+   "phone": "+212 522 94 99 34",
+   "lat": 33.5674979,
+   "lng": -7.6505023,
+   "gardeUntil": "",
+   "matched": false,
    "garde": true
   },
   {
@@ -388,7 +388,7 @@
    "phone": "+212522556969",
    "lat": 33.543642382459765,
    "lng": -7.561438262286819,
-   "gardeUntil": "حتى منتصف الليل",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -398,7 +398,7 @@
    "phone": "+212522753264",
    "lat": 33.58087656242265,
    "lng": -7.503761923594498,
-   "gardeUntil": "حتى منتصف الليل",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -408,7 +408,7 @@
    "phone": "+212522973223",
    "lat": 33.5274157,
    "lng": -7.6497558,
-   "gardeUntil": "حتى منتصف الليل",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -418,7 +418,7 @@
    "phone": "+212522405259",
    "lat": 33.5934823,
    "lng": -7.6004151,
-   "gardeUntil": "حتى 21:00",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -448,7 +448,7 @@
    "phone": "+212522708584",
    "lat": 33.57527505257962,
    "lng": -7.51410831532371,
-   "gardeUntil": "حتى 21:00",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -468,7 +468,7 @@
    "phone": "+212522739493",
    "lat": 33.6117235,
    "lng": -7.4956202,
-   "gardeUntil": "حتى 21:00",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -508,7 +508,7 @@
    "phone": "+212522813583",
    "lat": 33.575256148679436,
    "lng": -7.593060405423932,
-   "gardeUntil": "حتى 21:00",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -518,7 +518,7 @@
    "phone": "+212522620226",
    "lat": 33.59466566024035,
    "lng": -7.569204544203857,
-   "gardeUntil": "حتى 21:00",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -528,7 +528,7 @@
    "phone": "+212522914578",
    "lat": 33.5560888,
    "lng": -7.6972031,
-   "gardeUntil": "حتى 21:00",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -538,7 +538,7 @@
    "phone": "+212522391466",
    "lat": 33.5988748,
    "lng": -7.652633,
-   "gardeUntil": "حتى 21:00",
+   "gardeUntil": "",
    "matched": true,
    "garde": true
   },
@@ -604,92 +604,32 @@
   },
   {
    "name": "Pharmacie Al Baraka",
-   "address": "253 avenue du Cdt Driss Lharti - ex A hay AlBaraka, Sidi Othmane Et Mly Rachid, Casablanca",
+   "address": "Casablanca",
    "phone": "+212522707279",
-   "lat": 33.5681858,
-   "lng": -7.5384019,
+   "lat": 33.5672125,
+   "lng": -7.559299999999999,
    "gardeUntil": "",
-   "matched": false,
+   "matched": true,
    "garde": true
   },
   {
-   "name": "Pharmacie Hay Al Baraka",
-   "address": "hay Hassani résid. AlBaraka Hay hassani, Hay Hassani Et El Oulfa, Casablanca",
+   "name": "Pharmacie Al Baraka",
+   "address": "Casablanca",
    "phone": "+212522933633",
-   "lat": 33.5681858,
-   "lng": -7.5384019,
+   "lat": 33.5672125,
+   "lng": -7.559299999999999,
    "gardeUntil": "حتى 09:00 غداً",
-   "matched": false,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Ma Pharmacie",
-   "address": "30 X lotiss. El Fath II   Sidi Maârouf Sidi Maarouf Casablanca Casablanca",
-   "phone": "+212522786205",
-   "lat": 33.53800042699509,
-   "lng": -7.651515906745907,
-   "gardeUntil": "حتى 21:00",
    "matched": true,
    "garde": true
   },
   {
-   "name": "Pharmacie M",
-   "address": "Route Al Jamiaa, Casablanca",
-   "phone": "+212522601439",
-   "lat": 33.5576503,
-   "lng": -7.6449408,
-   "gardeUntil": "حتى 21:00",
+   "name": "Pharmacie masjid el madina",
+   "address": "Hay Moulay Rachid, lotiss. El Madina El Jadida lot.69 bd 20 Août n°64 Sidi Othmane Moulay Rachid Casablanca",
+   "phone": "+212522729154",
+   "lat": 33.56840298192914,
+   "lng": -7.55185350427354,
+   "gardeUntil": "حتى 09:00 غداً",
    "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Houar Rifai",
-   "address": "135 bd du fouarat, Casablanca",
-   "phone": "+212522601724",
-   "lat": 33.5821626,
-   "lng": -7.5519719,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Janquière",
-   "address": "39 rue Beni Amar, Hay Mohammadi, Casablanca",
-   "phone": "+212522616956",
-   "lat": 33.5877324,
-   "lng": -7.5741261,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": false,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Lotf Allah",
-   "address": "hay Mohammadi hay Mino  rue 3  n°7  Casablanca Casablanca",
-   "phone": "+212522604884",
-   "lat": 33.5778963,
-   "lng": -7.5691706,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Riad Al Andalous",
-   "address": "hay Andalous 5, rue 19 n°37 bis Casablanca Casablanca",
-   "phone": "+212522500176",
-   "lat": 33.5547049,
-   "lng": -7.607413,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": true,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie Al Jawda",
-   "address": "hay Raja I (Bournazel) rue 6 n 1 Hay moulay rachid, Sidi Othman Moulay Rachid, Casablanca",
-   "phone": "+212522727055",
-   "lat": 33.5740067,
-   "lng": -7.5609223,
-   "gardeUntil": "حتى منتصف الليل",
-   "matched": false,
    "garde": true
   },
   {
@@ -710,16 +650,6 @@
    "lng": null,
    "gardeUntil": "",
    "matched": false,
-   "garde": true
-  },
-  {
-   "name": "Pharmacie de Casablanca",
-   "address": "160  bd de Croix  Hay El Farah Casablanca Casablanca",
-   "phone": "+212522800970",
-   "lat": 33.5748849,
-   "lng": -7.5907771,
-   "gardeUntil": "",
-   "matched": true,
    "garde": true
   }
  ]
